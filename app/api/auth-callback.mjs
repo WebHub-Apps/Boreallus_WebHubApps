@@ -1,4 +1,5 @@
-// /auth/callback: where the link in the email lands.
+// /auth/callback: where Supabase's standard link lands. Our own email uses /auth/confirm instead.
+// This one only works in the browser that asked for the link.
 // It trades the link's code, plus this browser's secret, for a session.
 
 import { askSupabase, makeCookie, missingSignInKeys, readCookie, sessionCookies } from './_session.mjs';

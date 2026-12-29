@@ -40,6 +40,12 @@ async function pretendSupabase(request, response) {
     if (!matches || body.auth_code !== 'good-code') return reply(400, { error_code: 'bad_code_verifier' });
     return reply(200, newSession());
   }
+  if (url.pathname === '/auth/v1/verify') {
+    if (fake.limited) return reply(429, {});
+    if (body.type !== 'email' || !fake.link || body.token_hash !== fake.link) return reply(403, { error_code: 'otp_expired' });
+    fake.link = null; // it works once
+    return reply(200, newSession());
+  }
   if (url.pathname === '/auth/v1/token') return body.refresh_token === fake.refresh ? reply(200, newSession()) : reply(400, {});
   if (!token || token !== fake.access) return reply(401, {});
   if (url.pathname === '/auth/v1/user') return reply(200, fake.user);
@@ -99,6 +105,7 @@ test('no keys: /app is closed, /login explains what is missing, nothing crashes'
   assert.match(login.text, /Missing: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY/);
   assert.equal((await browser.askForLink('nick@example.com')).to, '/login');
   assert.equal((await browser.open('/auth/callback?code=x')).to, '/login?message=link');
+  assert.equal((await browser.open('/auth/confirm?token_hash=0123456789abcdef0123456789')).to, '/login?message=link');
   assert.equal((await browser.open('/auth/signout', { method: 'POST' })).to, '/login');
 });
 
@@ -161,6 +168,49 @@ test('a made-up session, a stolen link and a wrong code are refused', async () =
   stranger.cookies.set('boreallis_login', 'wrong-secret');
   assert.equal((await stranger.open('/auth/callback?code=good-code')).to, '/login?message=link');
   assert.equal((await owner.open('/auth/callback?code=bad-code')).to, '/login?message=link');
+});
+
+const LINK = 'pkce_0123456789abcdef0123456789abcdef';
+const press = (browser, token, headers) => browser.open('/auth/confirm', { method: 'POST', body: new URLSearchParams({ token_hash: token }), headers });
+
+test('the link works in a different browser, once, and only when the button is pressed', async () => {
+  addKeys();
+  const asker = newBrowser(), opener = newBrowser();
+  await asker.askForLink('nick@example.com');
+  fake.link = LINK;
+
+  const page = await opener.open(`/auth/confirm?token_hash=${LINK}&type=email`);
+  assert.equal(page.status, 200);
+  assert.match(page.cache, /no-store/);
+  assert.match(page.text, /<button>Sign in<\/button>/);
+  assert.equal(fake.link, LINK, 'opening the page must not use up the link');
+  assert.equal(opener.cookies.size, 0);
+
+  assert.equal((await press(opener, LINK)).to, '/app');
+  assert.match((await opener.open('/app')).text, /nick@example\.com/);
+  assert.equal((await asker.open('/app')).to, '/login', 'the browser that asked stays signed out');
+  assert.equal((await press(newBrowser(), LINK)).to, '/login?message=link', 'a used link is refused');
+});
+
+test('bad links, other websites and outages do not sign anyone in', async () => {
+  addKeys();
+  const browser = newBrowser();
+  for (const bad of ['', 'short', '"><script>alert(1)</script>xxxxxxxxxx']) {
+    assert.equal((await browser.open(`/auth/confirm?token_hash=${encodeURIComponent(bad)}`)).to, '/login?message=link');
+    assert.equal((await press(browser, bad)).to, '/login?message=link');
+  }
+  assert.equal((await press(browser, LINK, { origin: 'https://evil.example' })).status, 403);
+  assert.equal(fake.calls.length, 0, 'Supabase should not have been asked');
+  assert.equal((await press(browser, LINK)).to, '/login?message=link');
+  fake.link = LINK;
+  fake.limited = true;
+  assert.equal((await press(browser, LINK)).status, 503);
+  fake.limited = false;
+  fake.down = true;
+  assert.equal((await press(browser, LINK)).status, 503);
+  assert.equal(browser.cookies.size, 0);
+  fake.down = false;
+  assert.equal((await press(browser, LINK)).to, '/app', 'the same link still works afterwards');
 });
 
 test('an old session is renewed without asking again', async () => {

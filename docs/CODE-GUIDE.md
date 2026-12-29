@@ -25,7 +25,8 @@ What each file does, in plain English. **Update this in every pull request that 
 | File | What it does |
 | --- | --- |
 | `app/api/login.mjs` | The `/login` page. It emails someone a link |
-| `app/api/auth-callback.mjs` | Where the link lands. It starts the session |
+| `app/api/auth-confirm.mjs` | Where the link in our email lands. It shows a button that starts the session, in any browser |
+| `app/api/auth-callback.mjs` | Where Supabase's standard link lands. It only works in the browser that asked |
 | `app/api/auth-signout.mjs` | Ends the session |
 | `app/api/workspace.mjs` | The `/app` page. Only signed-in people can see it |
 | `app/api/_session.mjs` | Answers "who is this?" and talks to Supabase |

@@ -4,7 +4,7 @@
 
 **WebHub Apps** · Project lead **Nicolas Zapater-Lamadrid**  
 **Current milestone** · 1. See it: every screen, clickable, with sample data  
-**Status** · New project. Two clickable demos of the owner's setup are built, with sample data. The first version is a chat-only beta on the WebHub Apps site. Its AI key has not been added yet, so it can't give real answers.
+**Status** · New project. A clickable demo of the owner's setup wizard is built, with sample data. The first version is a chat-only beta on the WebHub Apps site. Its AI key has not been added yet, so it can't give real answers.
 
 [See Boreallis](https://www.webhubapps.com/boreallis/) · [Request a beta spot](mailto:contact@webhubapps.com?subject=Boreallis%20beta)
 
@@ -42,14 +42,13 @@ A new owner sets her up in a full-screen wizard made for a phone. There is one c
 
 Later, the owner can change her look from a single page, without repeating the wizard.
 
-### Demos
+### Demo
 
 | Demo | What it shows |
 | --- | --- |
-| [1_1 Look picker](demo/demo%231_1/index.html) | Every look option on one page, next to a live preview |
 | [1_2 Setup wizard](demo/demo%231_2/index.html) | The full wizard, with the universe transition and Teach her |
 
-Download the repository and open either page in a browser. Both use made-up answers, and no AI is connected.
+Download the repository and open the page in a browser. She answers from what you type into the wizard, and no AI is connected.
 
 ## Make her match the business
 
@@ -80,7 +79,7 @@ The owner picks a main color and a light or dark background. The app works out t
 | **Bubble** | Soft and playful, like a text message |
 | **Side panel** | Tall, along the edge of the page. Full screen on a phone |
 
-The owner also gives her a name, a greeting and up to five quick questions. The demos use three.
+The owner also gives her a name, a greeting and up to five quick questions. The demo uses three.
 
 **What owners can't change:** she says she is an AI, she answers only from approved facts, and she never invents a price or a promise. These rules are the same for every business and every character.
 

@@ -3,20 +3,21 @@
 import { safe } from './_page.mjs';
 
 // Connects the mistake to its box, so screen readers say it too
-const about = (name, error) => `id="${name}" name="${name}"${error ? ` aria-invalid="true" aria-describedby="${name}-error"` : ''}`;
-const wrap = (name, label, box, error) => `
-      <label for="${name}">${safe(label)}</label>
-      ${box}${error ? `\n      <p class="error" id="${name}-error">${safe(error)}</p>` : ''}`;
+// "id" is only needed when a page has the same box more than once
+const about = (name, error, id) => `id="${id}" name="${name}"${error ? ` aria-invalid="true" aria-describedby="${id}-error"` : ''}`;
+const wrap = (id, label, box, error) => `
+      <label for="${id}">${safe(label)}</label>
+      ${box}${error ? `\n      <p class="error" id="${id}-error">${safe(error)}</p>` : ''}`;
 
-export const input = (name, label, { value, error, more = '' }) =>
-  wrap(name, label, `<input ${about(name, error)} value="${safe(value)}" ${more}>`, error);
+export const input = (name, label, { value, error, more = '', id = name }) =>
+  wrap(id, label, `<input ${about(name, error, id)} value="${safe(value)}" ${more}>`, error);
 
-export const textarea = (name, label, { value, error, more = '' }) =>
-  wrap(name, label, `<textarea ${about(name, error)} rows="4" ${more}>\n${safe(value)}</textarea>`, error);
+export const textarea = (name, label, { value, error, more = '', id = name }) =>
+  wrap(id, label, `<textarea ${about(name, error, id)} rows="4" ${more}>\n${safe(value)}</textarea>`, error);
 
-export const select = (name, label, choices, { value, error }) => {
+export const select = (name, label, choices, { value, error, id = name }) => {
   const options = Object.entries(choices).map(([key, words]) => `<option value="${key}"${key === value ? ' selected' : ''}>${safe(words)}</option>`);
-  return wrap(name, label, `<select ${about(name, error)}>${options.join('')}</select>`, error);
+  return wrap(id, label, `<select ${about(name, error, id)}>${options.join('')}</select>`, error);
 };
 
 // What someone typed, as { name: text }. Files and very big forms are ignored.

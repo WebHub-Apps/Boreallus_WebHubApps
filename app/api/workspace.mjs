@@ -19,7 +19,7 @@ export async function GET(request) {
 
   const list = businesses.map(({ id, name, role }) => `<li><a href="/app/business/${safe(id)}">${safe(name)} <strong>${ROLES[role] ?? 'Member'}</strong></a></li>`);
   const admin = isAdmin(user) ? '<li>WebHub Apps <strong>Administrator</strong></li>' : '';
-  return showPage('Your workspace', `    <p>Signed in as <strong>${safe(user.email)}</strong></p>
+  return showPage('My Boreallis', `    <p>Signed in as <strong>${safe(user.email)}</strong></p>
     <section aria-labelledby="roles">
       <h2 id="roles">Your businesses</h2>
       <ul>${admin}${list.join('') || '<li>No business yet</li>'}</ul>

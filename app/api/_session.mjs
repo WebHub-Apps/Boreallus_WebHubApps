@@ -10,10 +10,11 @@ const DAY = 60 * 60 * 24;
 export const missingSignInKeys = () => getEnvReadiness().missing.filter(name => NEEDED.includes(name));
 
 // Ask Supabase something. Always gives back { ok, status, data } and never crashes.
-export async function askSupabase(path, { method = 'GET', token, body } = {}) {
+export async function askSupabase(path, { method = 'GET', token, body, prefer } = {}) {
   const key = process.env.SUPABASE_PUBLISHABLE_KEY.trim();
   const headers = { apikey: key, 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (prefer) headers.Prefer = prefer;
   try {
     const url = process.env.SUPABASE_URL.trim().replace(/\/+$/, '') + path;
     const response = await fetch(url, { method, headers, body: body && JSON.stringify(body), signal: AbortSignal.timeout(8000) });

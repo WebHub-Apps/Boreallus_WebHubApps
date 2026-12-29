@@ -68,7 +68,7 @@ People sign in with an email link and see only their own businesses.
 
 ## M03 · Core Domain Data Model & Primary Input Pipe
 
-**Status** — Built. Live saving still to be tested  
+**Status** — Verified by Nicolas  
 **Owner** — Claude  
 **Baseline** — `main` at `1de6b97`, branch `milestone-3-domain-data`
 
@@ -89,12 +89,46 @@ A signed-in person adds a business, its look and its facts, and nobody else can 
 | --- | --- | --- | --- |
 | Zero-key build and no regression | `npm ci`, `typecheck`, `lint`, `build`, `test:milestone-1` and `test:milestone-2` with no keys | Passed | Exit code 0, 6 of 6 and 14 of 14 tests |
 | Tables, rules and guarded addresses | `npm run test:milestone-3`, and `tests/rls-milestone-3.sql` on an empty Postgres 16 | Passed | 23 of 23 tests, 25 of 25 rules |
-| Live saving, separation and scope | Add a business while signed in, reload, then look for it from a second account | Untested | Passed only against a pretend Supabase |
+| Live saving, separation and scope | Add a business while signed in, reload, then look for it from a second account | Passed in part | Nicolas signed in and saved a business on his iPhone, December 29, 2026. A second live account was not tried |
 
 ### Review
 
 - **Simulated or untested** — Supabase was simulated in the automatic test. The database rules ran on a real Postgres, but not on Supabase. Not tested on a real iPhone or in Safari.
 - **Open issues** — Migrations 0001 and 0002 must be run, in that order, on the live Supabase project.
+- **Decision** — Verified and merged by Nicolas, December 29, 2026, pull request #4.
+
+---
+
+## M04 · Core Engine & Business Workflow Pipe
+
+**Status** — Built. Live check still to be done  
+**Owner** — Claude  
+**Baseline** — `main` at `7c567d4`, branch `milestone-4-core-engine`
+
+### Objective
+
+She answers from facts the owner approved, and says so when she doesn't know.
+
+### Scope
+
+- Include `POST /api/agent`, approving and editing facts, and a box to try her.
+- Defer saved messages and the website widget to Milestone 5, and Claude's answers to Milestone 6.
+- The contract mentions `messages` and `usage` tables. They don't exist yet and nothing here needs them, so they were not added.
+- Preserve the Milestone 1 to 3 pages, tables, rules and tests.
+
+### Acceptance and evidence
+
+| Acceptance criterion | Check | Result | Evidence |
+| --- | --- | --- | --- |
+| Zero-key build and no regression | `npm ci`, `typecheck`, `lint`, `build` and the Milestone 1 to 3 tests with no keys | Passed | Exit code 0, 25 of 25 tests |
+| Her rules and privacy | `npm run test:milestone-4`, and `tests/rls-milestone-4.sql` on an empty Postgres 16 | Passed | 37 of 37 tests, 19 of 19 rules |
+| Live on an iPhone | Approve a fact, ask a known and an unknown question, reload | Untested | Passed only against a pretend Supabase |
+
+### Review
+
+- **Simulated or untested** — Supabase was simulated in the automatic test. Not tested on a real iPhone or in Safari.
+- **Known limits** — She matches words and understands little else, so she sometimes says she doesn't know when a fact is there. Except for emergencies and "are you a person?", she only understands English. Emergencies are found by a list of phrases, which can't cover everything.
+- **Open issues** — Migration 0003 must run on the live Supabase project before this is merged.
 - **Decision** — Waiting for Nicolas.
 
 ---

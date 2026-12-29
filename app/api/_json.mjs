@@ -6,6 +6,7 @@ const MESSAGES = {
   400: 'Some details are missing or wrong.',
   401: 'Please sign in first.',
   403: 'You don’t have access to this.',
+  404: 'We couldn’t find this business.',
   409: 'You already have the most businesses one person can add.',
   503: 'Please try again in a moment.',
 };

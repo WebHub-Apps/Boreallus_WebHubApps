@@ -12,10 +12,24 @@ What each file does, in plain English. **Update this in every pull request that 
 
 | File | What it does |
 | --- | --- |
-| `app/index.html` | The page itself. Both starter screens are written here |
+| `app/index.html` | The page itself: the name and the system status box |
 | `app/style.css` | How this app looks: layout, text sizes, buttons |
-| `app/app.js` | What happens when someone taps a button |
-| `app/api/hello.mjs` | Runs on the server and sends back a short message. Copy it to start a new server function |
+| `app/app.js` | Asks the server how it is doing and shows the answer |
+| `app/api/health.mjs` | Runs on the server. Answers `/api/health` with which services have their keys |
+| `app/api/_env.mjs` | Checks which keys exist. It only says yes or no, never the key itself |
+| `app/api/hello.mjs` | The smallest server function. Copy it to start a new one |
+
+## The tools that check our work
+
+| Command | File | What it does |
+| --- | --- | --- |
+| `npm run dev` | `scripts/serve.mjs` | Runs the app on your own computer |
+| `npm run typecheck` | `scripts/typecheck.mjs` | Makes sure no script has broken code |
+| `npm run lint` | `scripts/lint.mjs` | Finds small mistakes and secret keys left in files |
+| `npm run build` | `scripts/build.mjs` | Makes sure no file is missing before going online |
+| `npm run test:milestone-1` | `tests/milestone-1.mjs` | Asks the app real questions and checks the answers |
+
+`scripts/files.mjs` finds files for the other scripts. `package.json` holds the list of commands. `package-lock.json` is written by npm, so don't edit it.
 
 ## The brand, the same in every app
 
@@ -28,16 +42,17 @@ What each file does, in plain English. **Update this in every pull request that 
 
 ## Follow one tap
 
-1. Someone taps **Get started**, which is a button in `index.html`.
-2. `app.js` is listening for that tap and runs `goTo`.
-3. `goTo` asks `universe.js` to play the transition.
-4. Halfway through, `goTo` hides the first screen and shows the second.
+1. Someone taps **Check again**, which is a button in `index.html`.
+2. `app.js` is listening for that tap and runs `checkHealth`.
+3. `checkHealth` asks the server for `/api/health`.
+4. `health.mjs` asks `_env.mjs` which keys exist and sends back yes or no for each service.
+5. `app.js` adds one line to the page for each answer.
 
 ## Try it yourself
 
-1. In `index.html`, change the words inside `<h1>` and reload the page.
+1. In `index.html`, change the words inside `<h1>` and reload the page. Then run `npm run test:milestone-1` and see the test notice. Change it back.
 2. In `brand/brand.css`, change `--bg` to `#200030` and watch the background change.
-3. In `app.js`, change the three `color` numbers and tap the button again.
+3. In `app.js`, change `'Not set yet'` to your own words.
 
 ## Words we use
 
@@ -49,5 +64,8 @@ What each file does, in plain English. **Update this in every pull request that 
 | Merge | Saying yes to a pull request |
 | Deploy | Putting the app online |
 | API key | A password one app uses to talk to another. Keep it secret |
+| Environment variable | A named setting kept in Vercel, not in the code. This is where keys live |
+| Health check | A page that says if the app is running |
+| Test | A script that uses the app and checks the answers |
 
 New words go here when they first come up.

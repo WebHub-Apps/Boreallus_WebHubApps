@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>[App name] · WebHub Apps</title>
-  <meta name="description" content="[One sentence about what this app does.]">
+  <title>Boreallis · WebHub Apps</title>
+  <meta name="description" content="Boreallis is an AI receptionist for small-business websites.">
   <meta name="author" content="Nicolas Zapater-Lamadrid">
   <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
   <!-- The brand first, then this app's own styles -->
@@ -18,25 +18,19 @@
   </header>
 
   <main>
-    <!-- Screen 1 -->
-    <section id="welcome">
-      <h1>[App name]</h1>
-      <p>[One sentence about who it helps and how.]</p>
-      <button id="start">Get started</button>
-    </section>
+    <h1>Boreallis</h1>
+    <p>An AI receptionist for small-business websites.</p>
 
-    <!-- Screen 2, hidden until the button is tapped -->
-    <section id="home" hidden>
-      <h1>It works</h1>
-      <p>This is your second screen. Check that the server answers too.</p>
-      <button id="check">Check the server</button>
-      <button id="back" class="quiet">Back</button>
-      <p id="answer" role="status"></p>
+    <section aria-labelledby="status-title">
+      <h2 id="status-title">System status</h2>
+      <p id="status" role="status">Checking…</p>
+      <!-- app.js adds one line here for each service -->
+      <ul id="services"></ul>
+      <button id="check">Check again</button>
+      <noscript><p>Turn on JavaScript to see the live status.</p></noscript>
     </section>
   </main>
 
-  <canvas id="universe" aria-hidden="true" hidden></canvas>
-  <script src="brand/universe.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

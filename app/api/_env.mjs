@@ -4,7 +4,7 @@
 
 // The names match .env.example exactly.
 const SERVICES = {
-  app: ['APP_URL'],
+  app: ['APP_URL', 'ADMIN_EMAIL'],
   database: ['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_SECRET_KEY'],
   ai: ['ANTHROPIC_API_KEY'],
   email: ['RESEND_API_KEY'],

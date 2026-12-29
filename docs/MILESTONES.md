@@ -4,7 +4,7 @@ Keep the current scope and evidence here. Copy the entry below for each mileston
 
 ## M01 · Pure Skeleton, Zero-Key Build & Health Pipe
 
-**Status** — Built, waiting for Nicolas to reply VERIFIED  
+**Status** — Verified  
 **Owner** — Claude  
 **Baseline** — `main` at `5e821e4`, branch `milestone-1-foundation`
 
@@ -30,6 +30,38 @@ The app opens and reports its own health with no secret keys set.
 
 - **Simulated or untested** — Phone size was tested in a desktop browser. Not tested on a real iPhone or in Safari.
 - **Open issues** — None that block this milestone.
+- **Decision** — Verified and merged by Nicolas, December 29, 2026, pull request #2.
+
+---
+
+## M02 · Authentication, Roles & Multi-Tenant Foundation
+
+**Status** — Built. Live sign-in still to be tested  
+**Owner** — Claude  
+**Baseline** — `main` at `52d61af`, branch `milestone-2-auth`
+
+### Objective
+
+People sign in with an email link and see only their own businesses.
+
+### Scope
+
+- Include sign-in, sign-out, a protected `/app` page, roles, and three tables with row security.
+- Defer creating or joining a business to Milestone 3. The browser has no permission to do it yet.
+- Preserve the Milestone 1 page, health check and test.
+
+### Acceptance and evidence
+
+| Acceptance criterion | Check | Result | Evidence |
+| --- | --- | --- | --- |
+| Zero-key build and no regression | `npm ci`, `typecheck`, `lint`, `build` and `test:milestone-1` with no keys | Passed | Exit code 0, 6 of 6 tests |
+| Tables, rules and route protection | `npm run test:milestone-2`, and `tests/rls.sql` on an empty Postgres 16 | Passed | 14 of 14 tests, 23 of 23 rules |
+| Live sign-in and scope | Sign in by email, open `/app`, sign out | Untested | Passed only against a pretend Supabase |
+
+### Review
+
+- **Simulated or untested** — Supabase was simulated in the automatic test. Not tested on a real iPhone or in Safari.
+- **Open issues** — The migration must be run on the live Supabase project, and the site address must be allowed there.
 - **Decision** — Waiting for Nicolas.
 
 ---

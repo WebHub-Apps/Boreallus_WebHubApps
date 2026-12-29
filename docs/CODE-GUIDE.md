@@ -18,6 +18,19 @@ What each file does, in plain English. **Update this in every pull request that 
 | `app/api/health.mjs` | Runs on the server. Answers `/api/health` with which services have their keys |
 | `app/api/_env.mjs` | Checks which keys exist. It only says yes or no, never the key itself |
 | `app/api/hello.mjs` | The smallest server function. Copy it to start a new one |
+| `app/vercel.json` | Short addresses. For example, `/login` leads to `app/api/login.mjs` |
+
+## Signing in
+
+| File | What it does |
+| --- | --- |
+| `app/api/login.mjs` | The `/login` page. It emails someone a link |
+| `app/api/auth-callback.mjs` | Where the link lands. It starts the session |
+| `app/api/auth-signout.mjs` | Ends the session |
+| `app/api/workspace.mjs` | The `/app` page. Only signed-in people can see it |
+| `app/api/_session.mjs` | Answers "who is this?" and talks to Supabase |
+| `app/api/_page.mjs` | Builds the pages the server writes |
+| `supabase/migrations/0001_auth_profiles_orgs.sql` | Makes the tables for people and businesses, and the rules for who sees what |
 
 ## The tools that check our work
 
@@ -28,6 +41,8 @@ What each file does, in plain English. **Update this in every pull request that 
 | `npm run lint` | `scripts/lint.mjs` | Finds small mistakes and secret keys left in files |
 | `npm run build` | `scripts/build.mjs` | Makes sure no file is missing before going online |
 | `npm run test:milestone-1` | `tests/milestone-1.mjs` | Asks the app real questions and checks the answers |
+| `npm run test:milestone-2` | `tests/milestone-2.mjs` | Signs in and out with a pretend Supabase. Also runs the Milestone 1 test |
+| See the top of the file | `tests/rls.sql` | Checks the database rules by acting as different people |
 
 `scripts/files.mjs` finds files for the other scripts. `package.json` holds the list of commands. `package-lock.json` is written by npm, so don't edit it.
 
@@ -67,5 +82,10 @@ What each file does, in plain English. **Update this in every pull request that 
 | Environment variable | A named setting kept in Vercel, not in the code. This is where keys live |
 | Health check | A page that says if the app is running |
 | Test | A script that uses the app and checks the answers |
+| Session | What remembers that you are signed in |
+| Cookie | A small note the browser keeps for a website |
+| Migration | A file that changes the database. Each one runs once, in order |
+| Row Level Security (RLS) | Database rules for which rows each person can see |
+| Organization | Our database's word for one business |
 
 New words go here when they first come up.

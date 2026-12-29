@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/login", "destination": "/api/login" },
+    { "source": "/auth/callback", "destination": "/api/auth-callback" },
+    { "source": "/auth/signout", "destination": "/api/auth-signout" },
+    { "source": "/app", "destination": "/api/workspace" },
+    { "source": "/app/:path*", "destination": "/api/workspace" }
+  ]
+}

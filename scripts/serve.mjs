@@ -1,13 +1,15 @@
 // Runs the app on your own computer: npm run dev
-// It copies the two things Vercel does for us: it sends the files in app/,
-// and it runs the functions in app/api/.
+// It copies what Vercel does for us: it sends the files in app/, runs the functions
+// in app/api/, and follows the short addresses in app/vercel.json.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
+import { Readable } from 'node:stream';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const APP = resolve(import.meta.dirname, '../app');
+const REWRITES = JSON.parse(readFileSync(`${APP}/vercel.json`)).rewrites;
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -17,13 +19,24 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-async function answer(method, path) {
+// /app/:path* means /app and anything under it
+function followRewrites(path) {
+  const rule = REWRITES.find(({ source }) => {
+    const start = source.replace('/:path*', '');
+    return path === start || (source !== start && path.startsWith(`${start}/`));
+  });
+  return rule?.destination ?? path;
+}
+
+async function answer(request) {
+  const { method } = request;
+  const path = followRewrites(decodeURIComponent(new URL(request.url).pathname));
   // Only simple names such as /api/health. Files that start with "_" are private.
   const name = path.match(/^\/api\/([a-z][a-z0-9-]*)$/)?.[1];
   if (name && existsSync(`${APP}/api/${name}.mjs`)) {
     const file = await import(pathToFileURL(`${APP}/api/${name}.mjs`));
     if (!file[method]) return new Response('Method not allowed', { status: 405 });
-    return file[method](new Request(`http://localhost${path}`, { method }));
+    return file[method](request);
   }
   const file = resolve(APP, `.${path === '/' ? '/index.html' : path}`);
   const isPublic = file.startsWith(APP + sep) && !path.startsWith('/api') && TYPES[extname(file)];
@@ -35,11 +48,17 @@ export function startServer(port) {
   const server = createServer(async (request, response) => {
     let result;
     try {
-      result = await answer(request.method, decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
+      const hasBody = !['GET', 'HEAD'].includes(request.method);
+      result = await answer(new Request(new URL(request.url, `http://${request.headers.host}`), {
+        method: request.method,
+        headers: request.headers,
+        ...(hasBody && { body: Readable.toWeb(request), duplex: 'half' }),
+      }));
     } catch {
       result = new Response('Something went wrong', { status: 500 });
     }
-    response.writeHead(result.status, Object.fromEntries(result.headers));
+    const cookies = result.headers.getSetCookie(); // there can be more than one
+    response.writeHead(result.status, { ...Object.fromEntries(result.headers), ...(cookies.length && { 'set-cookie': cookies }) });
     response.end(Buffer.from(await result.arrayBuffer()));
   });
   // 127.0.0.1 means only this computer can open it

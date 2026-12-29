@@ -11,6 +11,7 @@
     "typecheck": "node scripts/typecheck.mjs",
     "lint": "node scripts/lint.mjs",
     "build": "node scripts/build.mjs",
-    "test:milestone-1": "node --test tests/milestone-1.mjs"
+    "test:milestone-1": "node --test tests/milestone-1.mjs",
+    "test:milestone-2": "node --test tests/milestone-1.mjs tests/milestone-2.mjs"
   }
 }

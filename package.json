@@ -1,0 +1,16 @@
+{
+  "name": "boreallis",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An AI receptionist for small-business websites",
+  "author": "Nicolas Zapater-Lamadrid",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "typecheck": "node scripts/typecheck.mjs",
+    "lint": "node scripts/lint.mjs",
+    "build": "node scripts/build.mjs",
+    "test:milestone-1": "node --test tests/milestone-1.mjs"
+  }
+}

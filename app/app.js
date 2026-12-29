@@ -1,39 +1,42 @@
-// What this app does when someone taps or types.
+// The status page: asks the server how it is doing and shows the answer.
 
-const welcome = document.querySelector('#welcome');
-const home = document.querySelector('#home');
-const answer = document.querySelector('#answer');
+const statusText = document.querySelector('#status');
+const serviceList = document.querySelector('#services');
+const checkButton = document.querySelector('#check');
 
-// Move from one screen to another with our signature universe transition.
-// It starts where the person tapped.
-function goTo(nextScreen, event) {
-  const button = event.currentTarget.getBoundingClientRect();
-  signature.play({
-    x: button.left + button.width / 2,
-    y: button.top + button.height / 2,
-    color: [0.42, 0.5, 1], // red, green, blue, each from 0 to 1
-    swap() {
-      // This runs in the middle, while the universe covers the screen
-      welcome.hidden = nextScreen !== welcome;
-      home.hidden = nextScreen !== home;
-      window.scrollTo(0, 0);
-    },
+// The names people see for each service in /api/health
+const LABELS = {
+  app: 'Web address',
+  database: 'Database',
+  ai: 'AI answers',
+  email: 'Email',
+  payments: 'Payments',
+};
+
+function showServices(ready) {
+  const lines = Object.entries(ready).map(([service, isReady]) => {
+    const line = document.createElement('li');
+    const answer = document.createElement('strong');
+    answer.textContent = isReady ? 'Ready' : 'Not set yet';
+    line.append(LABELS[service] ?? service, answer);
+    return line;
   });
+  serviceList.replaceChildren(...lines);
 }
 
-// Ask api/hello.mjs for a message and show it.
-async function checkServer() {
-  answer.textContent = 'Checking…';
+async function checkHealth() {
+  statusText.textContent = 'Checking…';
   try {
-    const response = await fetch('/api/hello');
+    const response = await fetch('/api/health');
     if (!response.ok) throw new Error('The server did not answer');
-    const data = await response.json();
-    answer.textContent = data.message;
+    const health = await response.json();
+    showServices(health.ready);
+    statusText.textContent = 'The server is running.';
   } catch {
-    answer.textContent = 'No answer. The server part only runs on Vercel, so this is normal on your own computer.';
+    serviceList.replaceChildren();
+    statusText.textContent = 'The server isn’t answering. On your own computer, start it with: npm run dev';
   }
 }
 
-document.querySelector('#start').addEventListener('click', event => goTo(home, event));
-document.querySelector('#back').addEventListener('click', event => goTo(welcome, event));
-document.querySelector('#check').addEventListener('click', checkServer);
+checkButton.addEventListener('click', checkHealth);
+checkHealth();

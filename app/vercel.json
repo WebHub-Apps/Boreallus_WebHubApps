@@ -5,6 +5,8 @@
     { "source": "/auth/callback", "destination": "/api/auth-callback" },
     { "source": "/auth/signout", "destination": "/api/auth-signout" },
     { "source": "/app", "destination": "/api/workspace" },
+    { "source": "/app/new", "destination": "/api/page-new-business" },
+    { "source": "/app/business/:id", "destination": "/api/page-business" },
     { "source": "/app/:path*", "destination": "/api/workspace" }
   ]
 }

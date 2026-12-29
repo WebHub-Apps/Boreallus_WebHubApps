@@ -19,11 +19,11 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-// /app/:path* means /app and anything under it
+// /app/:path* means /app and anything under it. :id means one word between slashes.
 function followRewrites(path) {
   const rule = REWRITES.find(({ source }) => {
-    const start = source.replace('/:path*', '');
-    return path === start || (source !== start && path.startsWith(`${start}/`));
+    const pattern = source.replace('/:path*', '(/.*)?').replace(/:\w+/g, '[^/]+');
+    return new RegExp(`^${pattern}$`).test(path);
   });
   return rule?.destination ?? path;
 }

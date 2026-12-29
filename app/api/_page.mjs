@@ -38,3 +38,6 @@ ${body}
 `;
   return new Response(html, { status, headers: withCookies({ 'Content-Type': 'text/html; charset=utf-8' }, cookies) });
 }
+
+// For when Supabase doesn't answer
+export const tryLater = cookies => showPage('Please try again', '    <p>We couldn’t load this. Wait a moment, then reload the page.</p>', { status: 503, cookies });

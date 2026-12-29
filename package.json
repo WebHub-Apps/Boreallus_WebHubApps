@@ -12,6 +12,7 @@
     "lint": "node scripts/lint.mjs",
     "build": "node scripts/build.mjs",
     "test:milestone-1": "node --test tests/milestone-1.mjs",
-    "test:milestone-2": "node --test tests/milestone-1.mjs tests/milestone-2.mjs"
+    "test:milestone-2": "node --test tests/milestone-1.mjs tests/milestone-2.mjs",
+    "test:milestone-3": "node --test tests/milestone-1.mjs tests/milestone-2.mjs tests/milestone-3.mjs"
   }
 }

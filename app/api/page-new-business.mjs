@@ -28,7 +28,7 @@ ${input('color', 'Color', box('color', 'type="color"'))}
 ${select('mode', 'Dark or light', MODES, box('mode'))}
       <button>Save</button>
     </form>
-    <p><a href="/app">Back to your workspace</a></p>
+    <p><a href="/app">Back to My Boreallis</a></p>
     <script src="/forms.js"></script>`, { status, cookies });
 }
 

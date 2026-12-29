@@ -38,7 +38,7 @@ What each file does, in plain English. **Update this in every pull request that 
 | File | What it does |
 | --- | --- |
 | `app/api/page-new-business.mjs` | The `/app/new` page: the form for a new business |
-| `app/api/page-business.mjs` | One business: its facts, its look, and a form to add a fact |
+| `app/api/page-business.mjs` | One business: its facts, Teach her, Try her, and its look |
 | `app/api/_business.mjs` | Checks what was typed, saves it and reads it back |
 | `app/api/_form.mjs` | Builds the boxes in our forms and shows mistakes beside them |
 | `app/forms.js` | Shows "Saving…" and stops a second tap from saving twice |
@@ -46,6 +46,16 @@ What each file does, in plain English. **Update this in every pull request that 
 | `app/api/facts.mjs` | The same for facts |
 | `app/api/_json.mjs` | Helpers for the addresses that answer with data |
 | `supabase/migrations/0002_core_domain_tables.sql` | Makes the tables for looks and facts, and the rules for who sees what |
+
+## How she answers
+
+| File | What it does |
+| --- | --- |
+| `app/api/agent.mjs` | `/api/agent`: takes a question, loads the approved facts and sends her answer |
+| `app/api/_engine.mjs` | Her rules, in order: emergencies, "are you an AI?", approved facts, "I don't know" |
+| `app/api/_example.mjs` | A made-up business for trying her with no keys. Never used on Vercel |
+| `app/tester.js` | The "Try her" box on a business's page |
+| `supabase/migrations/0003_fact_approval.sql` | Adds approval to facts, and the one thing visitors may read |
 
 ## The tools that check our work
 
@@ -58,7 +68,8 @@ What each file does, in plain English. **Update this in every pull request that 
 | `npm run test:milestone-1` | `tests/milestone-1.mjs` | Asks the app real questions and checks the answers |
 | `npm run test:milestone-2` | `tests/milestone-2.mjs` | Signs in and out with a pretend Supabase. Also runs the Milestone 1 test |
 | `npm run test:milestone-3` | `tests/milestone-3.mjs` | Adds and reads businesses with a pretend Supabase. Also runs the earlier tests |
-| See the top of each file | `tests/rls.sql`, `tests/rls-milestone-3.sql` | Checks the database rules by acting as different people |
+| `npm run test:milestone-4` | `tests/milestone-4.mjs` | Asks her questions and approves facts. Also runs the earlier tests |
+| See the top of each file | `tests/rls.sql`, `tests/rls-milestone-3.sql`, `tests/rls-milestone-4.sql` | Checks the database rules by acting as different people |
 
 `tests/business-example.json` is a made-up business that the tests share. `scripts/files.mjs` finds files for the other scripts. `package.json` holds the list of commands. `package-lock.json` is written by npm, so don't edit it.
 

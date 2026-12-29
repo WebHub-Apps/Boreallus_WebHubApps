@@ -68,6 +68,7 @@ button {
 
 :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 
+button.quiet { border: 1px solid var(--line); background: transparent; color: var(--ink); }
 button:disabled { opacity: 0.6; cursor: wait; }
 
 /* Links */
@@ -95,8 +96,11 @@ main a.button {      /* a link that looks like a button */
 /* Very long words break instead of pushing the page sideways */
 h1, li > a, li > strong { overflow-wrap: anywhere; }
 li > strong { text-align: right; }
-.fact > strong { text-align: left; }
 .fact { flex-direction: column; gap: 2px; }
+summary { min-height: 48px; padding: 10px 0; color: var(--cyan); cursor: pointer; }
+.fact form, .fact details { margin-top: 8px; }
+.fact em { color: var(--soft); font-style: normal; font-size: 15px; }
+.fact > strong { text-align: left; }
 .fact span { white-space: pre-line; overflow-wrap: anywhere; } /* keep the line breaks someone typed */
 
 /* Forms */
@@ -122,3 +126,9 @@ textarea { padding: 12px 16px; }
 input[type="color"] { padding: 6px; }
 [aria-invalid] { border: 2px solid var(--error); }
 .error { margin: -8px 0 16px; color: var(--error); }
+
+/* Try her */
+.samples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.reply { margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+.reply p { margin: 8px 0 0; overflow-wrap: anywhere; }
+#answer { color: var(--ink); white-space: pre-line; }

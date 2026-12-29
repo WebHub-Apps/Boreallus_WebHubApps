@@ -15,7 +15,7 @@ export const isId = text => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(
 // ---------- Checking ----------
 
 // Text only, with no hidden characters and no spaces at the ends
-const clean = value => (typeof value === 'string' ? value.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim() : '');
+const clean = value => (typeof value === 'string' ? value.replace(/\r\n/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim() : '');
 const oneLine = value => clean(value).replace(/\s+/g, ' ');
 
 // Turns "lunahair.com/about" into "https://lunahair.com". Gives back null if it isn't a website.
@@ -113,7 +113,7 @@ export async function readBusiness(session, id) {
   const answer = await askSupabase(
     '/rest/v1/organizations?select=id,name,business_type,website'
     + ',looks(color,mode,character,chat_box,her_name,greeting,questions)'
-    + ',facts(id,topic,body,created_at),organization_members(role)'
+    + ',facts(id,topic,body,approved,created_at,updated_at),organization_members(role)'
     + `&id=eq.${id}&organization_members.user_id=eq.${encodeURIComponent(session.user.id)}&facts.order=created_at`,
     session,
   );
@@ -132,4 +132,17 @@ export async function createBusiness(session, details) {
 export async function addFact(session, businessId, { topic, body }) {
   const answer = await askSupabase('/rest/v1/facts', { token: session.token, method: 'POST', body: { organization_id: businessId, topic, body } });
   return { status: answer.ok ? 201 : statusFor(answer) };
+}
+
+// Changes the words of a fact, or its approval. "seen" is when the version on the person's screen was saved.
+// If someone else changed the fact since then, nothing happens, so nobody approves words they haven't read.
+// New words always lose their approval. The database does that by itself.
+export async function changeFact(session, businessId, factId, seen, changes) {
+  if (!isId(factId) || !/^[\d\-T:.+Z]{10,40}$/.test(seen ?? '')) return { status: 409 };
+  const answer = await askSupabase(
+    `/rest/v1/facts?id=eq.${factId}&organization_id=eq.${businessId}&updated_at=eq.${encodeURIComponent(seen)}&select=id`,
+    { token: session.token, method: 'PATCH', body: changes, prefer: 'return=representation' },
+  );
+  if (!answer.ok) return { status: statusFor(answer) };
+  return { status: answer.data?.length ? 200 : 409 };
 }

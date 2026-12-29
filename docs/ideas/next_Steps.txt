@@ -1,0 +1,51 @@
+BOREALLIS - NEXT STEPS
+Ideas to build after the contract is VERIFIED. Started December 29, 2026.
+
+THE CONTRACT
+The contract is the Bare Skeleton Linear Development roadmap: all 10
+milestones, in order. Progress and evidence are in docs/MILESTONES.md.
+
+Phase 1 - Bare Skeleton (Working End-to-End Pipes)
+  1. Pure Skeleton, Zero-Key Build & Health Pipe
+  2. Authentication, Roles & Multi-Tenant Foundation
+  3. Core Domain Data Model & Primary Input Pipe
+  4. Core Engine & Business Workflow Pipe
+  5. Complete End-to-End Bare Skeleton Loop (Mock Adapters)
+
+Phase 2 - Production Capabilities, Monetization & Launch Readiness
+  6. Live External Integrations & Automation Pipes
+  7. SaaS Pricing, Entitlements & Stripe Billing Pipe
+  8. Advanced Capabilities, Operations & Resilience
+  9. Security Hardening, Compliance, Auditability & SEO
+ 10. UI/UX Polish, Responsive Ergonomics & Production Launch
+
+
+HOW THIS LIST WORKS
+- Nothing here gets built until Nicolas marks all 10 milestones VERIFIED.
+- If a milestone already covers an idea, build it there and delete it here.
+- An idea on this list is not approved work. Nicolas picks what comes next.
+- To add an idea, put one line under NEW IDEAS.
+- Problems in what is already built don't wait here. They get fixed during
+  the contract, when Nicolas approves the fix.
+- This repository is public. Leave out passwords, keys, personal details and
+  unfixed security problems.
+
+
+NEW IDEAS (add yours here)
+[ ]
+
+
+ALREADY PLANNED FOR LATER (from the Master Blueprint in README.md)
+[ ] Booking
+[ ] Payments through the chat
+[ ] Text alerts
+[ ] Phone calls
+[ ] Self-service Bot Studio
+[ ] More AI providers
+[ ] Client-supplied keys
+[ ] Saved transcripts
+
+
+SUGGESTED BY PERPLEXITY (Nicolas has not approved this)
+[ ] Add a code to the sign-in email, so a person can type it in the browser
+    that asked, such as one inside an AI tool.

@@ -61,6 +61,12 @@ What each file does, in plain English. **Update this in every pull request that 
 
 `tests/business-example.json` is a made-up business that the tests share. `scripts/files.mjs` finds files for the other scripts. `package.json` holds the list of commands. `package-lock.json` is written by npm, so don't edit it.
 
+## Ideas for later
+
+| File | What it does |
+| --- | --- |
+| `docs/ideas/next_Steps.txt` | Ideas to build after all 10 milestones are verified |
+
 ## The brand, the same in every app
 
 | File | What it does |

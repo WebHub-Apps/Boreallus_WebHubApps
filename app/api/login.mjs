@@ -6,11 +6,11 @@ import { redirect, safe, showPage } from './_page.mjs';
 
 // The address bar only carries a short word. The sentence is chosen here.
 const MESSAGES = {
-  sent: 'Check your email and open the link in this same browser. It works once.',
+  sent: 'Check your email now. The link works once and lasts 45 seconds. It signs you in on the browser where you open it.',
   email: 'That doesn’t look like an email address. Please try again.',
   wait: 'Too many tries. Wait a minute, then ask for a new link.',
   send: 'We couldn’t send the email. Please try again in a few minutes.',
-  link: 'That link didn’t work. It may be old, already used, or opened in a different browser. Ask for a new one here.',
+  link: 'That link didn’t work. Links last 45 seconds and work once. Ask for a new one here.',
 };
 
 export function GET(request) {
@@ -39,8 +39,8 @@ export async function POST(request) {
   const email = String(form.get('email') ?? '').trim();
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return redirect('/login?message=email');
 
-  // This browser keeps a secret, and Supabase gets only its fingerprint.
-  // So a stolen link is useless in any other browser. (This method is called PKCE.)
+  // Our email links to /auth/confirm, which works in any browser and doesn't need this secret.
+  // The secret is for Supabase's standard link, which lands on /auth/callback. (This method is called PKCE.)
   const secret = randomBytes(32).toString('base64url');
   const fingerprint = createHash('sha256').update(secret).digest('base64url');
 

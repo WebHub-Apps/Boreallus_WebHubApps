@@ -3,6 +3,7 @@
   "rewrites": [
     { "source": "/login", "destination": "/api/login" },
     { "source": "/auth/callback", "destination": "/api/auth-callback" },
+    { "source": "/auth/confirm", "destination": "/api/auth-confirm" },
     { "source": "/auth/signout", "destination": "/api/auth-signout" },
     { "source": "/app", "destination": "/api/workspace" },
     { "source": "/app/new", "destination": "/api/page-new-business" },

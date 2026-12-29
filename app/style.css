@@ -1,5 +1,7 @@
 /* Styles for this app only. Colors and the font come from brand/brand.css. */
 
+:root { --error: #ff9d9d; }
+
 * { box-sizing: border-box; }
 
 body {
@@ -66,6 +68,37 @@ button {
 
 :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 
+button:disabled { opacity: 0.6; cursor: wait; }
+
+/* Links */
+a { color: var(--cyan); }
+main p > a { display: inline-block; padding: 10px 0; } /* easy to tap */
+
+li > a {             /* the whole row can be tapped */
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+}
+
+main a.button {      /* a link that looks like a button */
+  padding: 11px 24px;
+  border-radius: 24px;
+  background: var(--blue);
+  color: white;
+  font: 600 16px/26px var(--font);
+  text-decoration: none;
+}
+
+/* Very long words break instead of pushing the page sideways */
+h1, li > a, li > strong { overflow-wrap: anywhere; }
+li > strong { text-align: right; }
+.fact > strong { text-align: left; }
+.fact { flex-direction: column; gap: 2px; }
+.fact span { white-space: pre-line; overflow-wrap: anywhere; } /* keep the line breaks someone typed */
+
 /* Forms */
 label {
   display: block;
@@ -73,7 +106,7 @@ label {
   font-weight: 600;
 }
 
-input {
+input, select, textarea {
   width: 100%;
   min-height: 48px;
   margin-bottom: 16px;
@@ -84,3 +117,8 @@ input {
   color: var(--ink);
   font: 16px var(--font); /* smaller text makes iPhones zoom in */
 }
+
+textarea { padding: 12px 16px; }
+input[type="color"] { padding: 6px; }
+[aria-invalid] { border: 2px solid var(--error); }
+.error { margin: -8px 0 16px; color: var(--error); }

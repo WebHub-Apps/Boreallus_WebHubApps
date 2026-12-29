@@ -1,0 +1,14 @@
+{
+  "name": "Luna Hair Studio",
+  "type": "salon",
+  "website": "https://lunahair.example",
+  "color": "#c2478a",
+  "mode": "dark",
+  "character": "drawn",
+  "chat_box": "glass",
+  "her_name": "Luna",
+  "greeting": "Hi! How can I help you today?",
+  "questions": ["What are your hours?", "Do you take walk-ins?"],
+  "hours": "Tuesday to Saturday, 9 to 4",
+  "services": "Haircuts from $45, color from $90"
+}

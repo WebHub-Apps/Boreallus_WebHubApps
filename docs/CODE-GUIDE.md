@@ -32,6 +32,20 @@ What each file does, in plain English. **Update this in every pull request that 
 | `app/api/_page.mjs` | Builds the pages the server writes |
 | `supabase/migrations/0001_auth_profiles_orgs.sql` | Makes the tables for people and businesses, and the rules for who sees what |
 
+## Adding a business
+
+| File | What it does |
+| --- | --- |
+| `app/api/page-new-business.mjs` | The `/app/new` page: the form for a new business |
+| `app/api/page-business.mjs` | One business: its facts, its look, and a form to add a fact |
+| `app/api/_business.mjs` | Checks what was typed, saves it and reads it back |
+| `app/api/_form.mjs` | Builds the boxes in our forms and shows mistakes beside them |
+| `app/forms.js` | Shows "Saving…" and stops a second tap from saving twice |
+| `app/api/businesses.mjs` | The same list, read and create, as data instead of a page |
+| `app/api/facts.mjs` | The same for facts |
+| `app/api/_json.mjs` | Helpers for the addresses that answer with data |
+| `supabase/migrations/0002_core_domain_tables.sql` | Makes the tables for looks and facts, and the rules for who sees what |
+
 ## The tools that check our work
 
 | Command | File | What it does |
@@ -42,9 +56,10 @@ What each file does, in plain English. **Update this in every pull request that 
 | `npm run build` | `scripts/build.mjs` | Makes sure no file is missing before going online |
 | `npm run test:milestone-1` | `tests/milestone-1.mjs` | Asks the app real questions and checks the answers |
 | `npm run test:milestone-2` | `tests/milestone-2.mjs` | Signs in and out with a pretend Supabase. Also runs the Milestone 1 test |
-| See the top of the file | `tests/rls.sql` | Checks the database rules by acting as different people |
+| `npm run test:milestone-3` | `tests/milestone-3.mjs` | Adds and reads businesses with a pretend Supabase. Also runs the earlier tests |
+| See the top of each file | `tests/rls.sql`, `tests/rls-milestone-3.sql` | Checks the database rules by acting as different people |
 
-`scripts/files.mjs` finds files for the other scripts. `package.json` holds the list of commands. `package-lock.json` is written by npm, so don't edit it.
+`tests/business-example.json` is a made-up business that the tests share. `scripts/files.mjs` finds files for the other scripts. `package.json` holds the list of commands. `package-lock.json` is written by npm, so don't edit it.
 
 ## The brand, the same in every app
 
@@ -87,5 +102,7 @@ What each file does, in plain English. **Update this in every pull request that 
 | Migration | A file that changes the database. Each one runs once, in order |
 | Row Level Security (RLS) | Database rules for which rows each person can see |
 | Organization | Our database's word for one business |
+| JSON | A tidy way to write data so programs can read it |
+| 400, 401, 403 | Answers that mean: wrong details, not signed in, not allowed |
 
 New words go here when they first come up.

@@ -36,7 +36,7 @@ The app opens and reports its own health with no secret keys set.
 
 ## M02 · Authentication, Roles & Multi-Tenant Foundation
 
-**Status** — Built. Live sign-in still to be tested  
+**Status** — Verified by Nicolas. Live sign-in still to be tested  
 **Owner** — Claude  
 **Baseline** — `main` at `52d61af`, branch `milestone-2-auth`
 
@@ -62,6 +62,39 @@ People sign in with an email link and see only their own businesses.
 
 - **Simulated or untested** — Supabase was simulated in the automatic test. Not tested on a real iPhone or in Safari.
 - **Open issues** — The migration must be run on the live Supabase project, and the site address must be allowed there.
+- **Decision** — Verified and merged by Nicolas, December 29, 2026, pull request #3. The live database had no tables yet at that time.
+
+---
+
+## M03 · Core Domain Data Model & Primary Input Pipe
+
+**Status** — Built. Live saving still to be tested  
+**Owner** — Claude  
+**Baseline** — `main` at `1de6b97`, branch `milestone-3-domain-data`
+
+### Objective
+
+A signed-in person adds a business, its look and its facts, and nobody else can see them.
+
+### Scope
+
+- Include two new tables (`looks` and `facts`), two new columns on `organizations`, addresses to create, read and list, and plain pages for each.
+- Defer answering customers, saved messages and reply counts to Milestone 4. Editing and deleting are not built yet either.
+- Leave out file uploads, because the Master Blueprint doesn't ask for any.
+- Preserve the Milestone 1 and 2 pages, tables, rules and tests.
+
+### Acceptance and evidence
+
+| Acceptance criterion | Check | Result | Evidence |
+| --- | --- | --- | --- |
+| Zero-key build and no regression | `npm ci`, `typecheck`, `lint`, `build`, `test:milestone-1` and `test:milestone-2` with no keys | Passed | Exit code 0, 6 of 6 and 14 of 14 tests |
+| Tables, rules and guarded addresses | `npm run test:milestone-3`, and `tests/rls-milestone-3.sql` on an empty Postgres 16 | Passed | 23 of 23 tests, 25 of 25 rules |
+| Live saving, separation and scope | Add a business while signed in, reload, then look for it from a second account | Untested | Passed only against a pretend Supabase |
+
+### Review
+
+- **Simulated or untested** — Supabase was simulated in the automatic test. The database rules ran on a real Postgres, but not on Supabase. Not tested on a real iPhone or in Safari.
+- **Open issues** — Migrations 0001 and 0002 must be run, in that order, on the live Supabase project.
 - **Decision** — Waiting for Nicolas.
 
 ---

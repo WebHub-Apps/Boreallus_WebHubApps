@@ -1,0 +1,34 @@
+/* The WebHub Apps look. Every app loads this file first, so they all match.
+   Change a color here and it changes everywhere in the app. */
+
+@font-face {
+  font-family: Jakarta;
+  src: url(font.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #03040c;       /* page background */
+  --panel: #0d0f1c;    /* cards and boxes */
+  --line: #2b2e42;     /* thin borders */
+  --ink: #f7f8ff;      /* main text */
+  --soft: #b5b7cc;     /* quieter text */
+  --cyan: #4ee9ff;
+  --blue: #6457fb;
+  --violet: #aa80ff;
+  --pink: #f28bfa;
+  --button: linear-gradient(110deg, #1f6be0, #6457fb 57%, #8a3fe0);
+  --font: Jakarta, system-ui, sans-serif;
+}
+
+/* The canvas that draws our signature transition (see universe.js) */
+#universe {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 100;
+}
+#universe[hidden] { display: none; }

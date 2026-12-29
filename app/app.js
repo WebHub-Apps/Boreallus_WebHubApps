@@ -6,7 +6,7 @@ const checkButton = document.querySelector('#check');
 
 // The names people see for each service in /api/health
 const LABELS = {
-  app: 'Web address',
+  app: 'App settings',
   database: 'Database',
   ai: 'AI answers',
   email: 'Email',

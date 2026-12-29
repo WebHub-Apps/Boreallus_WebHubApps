@@ -40,7 +40,7 @@ section {
 }
 
 ul {
-  margin: 0 0 20px;
+  margin: 12px 0 20px;
   padding: 0;
   list-style: none;
 }
@@ -65,3 +65,22 @@ button {
 }
 
 :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+
+/* Forms */
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 16px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 16px var(--font); /* smaller text makes iPhones zoom in */
+}

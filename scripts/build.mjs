@@ -30,6 +30,11 @@ for (const file of functions) {
   }
 }
 
+// 3. Every short address in vercel.json must lead to a function that exists
+for (const { source, destination } of JSON.parse(readFileSync('app/vercel.json')).rewrites) {
+  if (!existsSync(`app${destination}.mjs`)) problems.push(`vercel.json sends ${source} to ${destination}, which is missing`);
+}
+
 problems.forEach(problem => console.error(problem));
 console.log(`Build: ${pages.length} pages and stylesheets, ${functions.length} server functions, ${problems.length} problems.`);
 if (problems.length) process.exit(1);

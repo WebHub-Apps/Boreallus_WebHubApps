@@ -24,6 +24,11 @@ function approvedFacts(business) {
     }));
 }
 
+// Two explicit clock times in the approved answer can cover both opening and
+// closing, even if the sentence uses only "open". Do not match prices or dates.
+const CLOCK = String.raw`(?:(?:[01]?\d|2[0-3]):[0-5]\d(?:\s*(?:a\.?m\.?|p\.?m\.?))?|(?:0?[1-9]|1[0-2])\s*(?:a\.?m\.?|p\.?m\.?))`;
+const CLOCK_RANGE = new RegExp(String.raw`\b${CLOCK}\s*(?:[-–—]|\bto\b)\s*${CLOCK}\b`, 'i');
+
 // Do not let a selected opening-time fact become a closing-time answer, or
 // a fact about one explicitly named weekday stand in for a different day.
 function compatibleHours(fact, question) {
@@ -31,8 +36,10 @@ function compatibleHours(fact, question) {
   const opens = /\b(open|opens|opening)\b/i;
   const closes = /\b(close|closes|closing)\b/i;
   const source = [fact.question, fact.body].filter(Boolean).join(' ');
-  if (opens.test(question) && !closes.test(question) && closes.test(source) && !opens.test(source)) return false;
-  if (closes.test(question) && !opens.test(question) && opens.test(source) && !closes.test(source)) return false;
+  // Check the factual answer, not a range that happens to appear in its taught question.
+  const hasRange = CLOCK_RANGE.test(fact.body);
+  if (!hasRange && opens.test(question) && !closes.test(question) && closes.test(source) && !opens.test(source)) return false;
+  if (!hasRange && closes.test(question) && !opens.test(question) && opens.test(source) && !closes.test(source)) return false;
   const requested = [...question.matchAll(dayNames)].map(match => match[1].toLowerCase());
   const stated = [...new Set([...source.matchAll(dayNames)].map(match => match[1].toLowerCase()))];
   if (!requested.length || !stated.length) return true;

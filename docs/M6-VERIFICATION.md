@@ -200,3 +200,116 @@ $ git diff --check
 ```
 
 Command sequence exit code: 0.
+
+## PR #11 review follow-up
+
+The original regression failed for “Open Friday 09:00–17:00” when asked the closing time. The targeted change accepts full clock ranges in the approved answer itself, retaining the single-time and day restrictions. New regression tests cover 24-hour and AM/PM ranges, another weekday, date/price ranges, and a range only in a question. No live provider request.
+
+```text
+$ npm run typecheck
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> boreallis@0.1.0 typecheck
+> node scripts/typecheck.mjs
+
+Typecheck: 41 scripts read, 0 broken.
+$ npm run lint
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> boreallis@0.1.0 lint
+> node scripts/lint.mjs
+
+Lint: 73 files read, 0 problems.
+$ npm run build
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> boreallis@0.1.0 build
+> node scripts/build.mjs
+
+Build: 4 pages and stylesheets, 14 server functions, 0 problems.
+$ npm run test:milestone-6
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> boreallis@0.1.0 test:milestone-6
+> node --test tests/milestone-1.mjs tests/milestone-2.mjs tests/milestone-3.mjs tests/milestone-4.mjs tests/milestone-5.mjs tests/milestone-6.mjs
+
+✔ with no keys, health answers 200, is never cached and has the right shape (41.774632ms)
+✔ with every key set, everything is ready and no value leaks (6.592902ms)
+✔ a service with only some of its keys, or a blank one, is not ready (6.009694ms)
+✔ health only answers GET, and the key checker has no web address (20.29259ms)
+✔ .env.example lists the same names, with no values (1.031765ms)
+✔ the entry page shows who it is and loads the live status (14.161865ms)
+✔ no keys: /app is closed, /login explains what is missing, nothing crashes (82.701436ms)
+✔ /login shows a form that works on a phone (4.138574ms)
+✔ a full visit: ask for a link, sign in, see the right role, sign out (39.261948ms)
+✔ the administrator is decided by the server, not the browser (38.703366ms)
+✔ a made-up session, a stolen link and a wrong code are refused (21.442692ms)
+✔ the link works in a different browser, once, and only when the button is pressed (21.799831ms)
+✔ bad links, other websites and outages do not sign anyone in (31.489257ms)
+✔ an old session is renewed without asking again (19.883975ms)
+Sign-in email failed: 429 over_email_send_rate_limit
+✔ bad emails, other websites, limits and outages are handled (22.588038ms)
+✔ the database file protects every table it makes (1.041208ms)
+✔ signed out: every address refuses with 401 and every page leads to /login (143.827517ms)
+✔ a made-up pass is refused the same way (50.261517ms)
+✔ no keys: still closed, and nothing crashes (32.076252ms)
+✔ wrong details are refused with 400, and each mistake is named (124.791574ms)
+✔ create, list and read a business. An owner named by the browser is ignored (27.357924ms)
+✔ another customer gets 403 and sees nothing (24.697497ms)
+✔ the pages: empty list, add a business, see it, add a fact (42.968081ms)
+✔ too many businesses, and a database that is down (41.994863ms)
+✔ the database file protects both new tables, and the example passes our own check (1.123783ms)
+✔ wrong requests are refused with 400 (168.836251ms)
+✔ an approved fact is the answer, word for word (24.117573ms)
+✔ she says she does not know when no approved fact covers it (22.20409ms)
+✔ many ways to ask: only the right fact, or none (4.299046ms)
+✔ she always says she is an AI when asked (49.715259ms)
+✔ emergencies go to 911 first, before anything else, even when the database is down (25.72232ms)
+✔ errors never record what the visitor wrote (14.312381ms)
+✔ no keys: the example business answers here, but never on Vercel (7.384815ms)
+✔ the owner adds, teaches, edits and withdraws a fact (62.224308ms)
+✔ old pages, mistakes, plain members and strange requests change nothing (24.205185ms)
+✔ the tester has a visible AI label and four samples (3.59777ms)
+✔ the database file opens only one narrow door to visitors (0.644692ms)
+✔ THE LOOP: unknown question, message, private reply, Teach her, and the next visitor gets the answer (207.508194ms)
+✔ wrong messages are refused with 400, and nothing is saved (66.743097ms)
+Message: the email to the owner failed
+Message: the email to the owner failed
+Message: could not save
+✔ she never says "sent" unless the email was confirmed (17.62464ms)
+Private reply: email dispatch not confirmed
+✔ a failed private reply is never marked as sent (20.115003ms)
+✔ only the right people see and answer messages (44.177506ms)
+✔ errors never record what the visitor wrote, and the secret key never leaves the server (26.639642ms)
+✔ the secret key is used only to take messages (12.651249ms)
+Message: could not load the business
+✔ no keys: the example business takes a practice message here, but never on Vercel (5.902462ms)
+✔ a message that sounds like an emergency also gets the 911 advice (9.314702ms)
+✔ safety rules still come before anything she was taught (0.499091ms)
+✔ the widget is plain JavaScript in a shadow box, with a visible AI label (8.290739ms)
+✔ no TypeScript, and no added packages (9.826764ms)
+✔ M6 zero-key adapters never request external services (8.056327ms)
+✔ Claude request uses native API, bounded tokens, tenant facts only, and renders original approved words (9.170445ms)
+✔ Claude unknown, hallucinations, extra prose, truncated output and invalid references fail closed (5.162176ms)
+✔ no facts, emergency, and AI disclosure bypass Claude even when configured (3.095774ms)
+✔ Claude and Resend abort stalled upstream requests without logging input (10.67071ms)
+✔ Resend only reports acceptance on 2xx plus nonblank id; never guesses a missing sender (6.163826ms)
+✔ health indicates adapter readiness without any values and optional model is not required (2.587458ms)
+✔ stubbed live route loop: question, unknown, owner notification, private reply, separate Teach her (22.21684ms)
+✔ stubbed 5xx: owner notification recorded failed, private answer remains unsent draft (2.192563ms)
+✔ configured Claude cannot convert a selected Friday opening fact into a closing or Monday answer (0.790912ms)
+✔ deployed zero-key email practice saves the draft without falsely recording dispatch (3.539513ms)
+✔ a complete approved opening-to-closing range answers both questions without inventing times (2.83469ms)
+✔ a range only in a taught question or a non-clock range does not imply closing time (0.859785ms)
+ℹ tests 62
+ℹ suites 0
+ℹ pass 62
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 668.831102
+$ git diff --check
+```
+
+Command sequence exit code: 0.

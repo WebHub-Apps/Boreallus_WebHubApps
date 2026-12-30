@@ -189,7 +189,7 @@ Claude selects approved business facts, and Resend accepts real owner notificati
 | Acceptance criterion | Check | Result | Evidence |
 | --- | --- | --- | --- |
 | Zero-key build and regressions | `npm ci`, `typecheck`, `lint`, `build`, `test:milestone-5` | Passed | See M6 verification transcript |
-| AI and email adapter contracts | `npm run test:milestone-6` | Passed offline | 60 of 60 tests, including earlier milestones; provider HTTP mocked |
+| AI and email adapter contracts | `npm run test:milestone-6` | Passed offline | 62 of 62 tests, including earlier milestones and closing-range regression; provider HTTP mocked |
 | Live iPhone Safari loop | One approved answer, unknown message, real owner email, private reply and separate Teach her | Pending | Nick to configure and test; no live provider request was made |
 
 ### Review

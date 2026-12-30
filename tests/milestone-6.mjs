@@ -242,3 +242,25 @@ test('deployed zero-key email practice saves the draft without falsely recording
   assert.equal(message.replied_at, null);
   assert.equal(calls.filter(c => c.url === 'https://api.resend.com/emails').length, 0);
 });
+
+test('a complete approved opening-to-closing range answers both questions without inventing times', async () => {
+  liveAI(); respond = accept;
+  for (const body of ['Open Friday 09:00–17:00', 'Open Friday 9 a.m.–5 p.m.', 'Open Friday 9 AM to 5 PM', 'Open Friday 9:00-17:00']) {
+    const friday = { name: business.name, facts: [{ topic: 'hours', body }] };
+    for (const question of ['When do you open Friday?', 'When do you close Friday?']) {
+      assert.deepEqual(await askAI(friday, question), { status: 'answered', needs_message: false, answer: body }, body + ': ' + question);
+    }
+    assert.equal((await askAI(friday, 'When do you close Monday?')).status, 'unknown');
+  }
+});
+
+test('a range only in a taught question or a non-clock range does not imply closing time', async () => {
+  liveAI(); respond = accept;
+  for (const fact of [
+    { topic: 'hours', question: 'Are you open Friday 09:00–17:00?', body: 'We open Friday at 9:00.' },
+    { topic: 'hours', body: 'We open Friday at 9 a.m. Prices are $10–$20.' },
+    { topic: 'hours', body: 'We open Friday at 9 a.m. The date is 12-25.' },
+  ]) {
+    assert.equal((await askAI({ name: business.name, facts: [fact] }, 'What time do you close Friday?')).status, 'unknown');
+  }
+});

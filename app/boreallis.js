@@ -49,6 +49,7 @@
       .identity, .open { display: flex; align-items: center; gap: 8px; }
       .identity { min-width: 0; flex: 1; overflow-wrap: anywhere; }
       .identity strong, .open strong { display: block; font-size: 13px; line-height: 1.3; }
+      .panel[data-message-only] .identity strong::after { content: ' · Messages only'; }
       .identity svg, .open svg { display: block; flex: none; }
       .name { font-weight: 700; font-size: 16px; }
       .open { max-width: calc(100vw - 24px); text-align: left; padding: 8px 16px 8px 8px; border: 2px solid var(--accent); }
@@ -281,7 +282,7 @@
     event.preventDefault();
     const button = askForm.querySelector('button');
     const question = find('#q').value.trim();
-    if (!question || button.disabled) return;
+    if (!question || button.disabled || askForm.hidden) return;
     stopMic();
     stopSpeech();
     panel.dataset.state = 'thinking';
@@ -295,8 +296,12 @@
         if (find('#q').value.trim() === question) find('#q').value = '';
         lastAnswer = typeof data.answer === 'string' ? data.answer : '';
         read.disabled = !lastAnswer;
+        // Always ask the server again after a handoff. Emergencies take priority even at the cap.
+        const messageOnly = data.status !== 'emergency' && (data.status === 'message_only' || data.cap_reached === true);
+        if (messageOnly) panel.dataset.messageOnly = '';
+        else delete panel.dataset.messageOnly;
+        if (messageOnly || data.needs_message) showMessageForm(question);
       }
-      if (ok && data.needs_message) showMessageForm(question);
     } catch {
       waiting.textContent = 'I can’t connect right now. Please try again.';
     }
@@ -310,6 +315,8 @@
   function showMessageForm(question) {
     const form = document.createElement('form');
     form.className = 'leave';
+    form.setAttribute('aria-label', 'Leave a message for the owner');
+    form.tabIndex = -1;
     form.noValidate = true; // our server explains mistakes in plain words
     form.innerHTML = `
       <p><strong>Leave a message for the owner</strong></p>
@@ -323,6 +330,7 @@
     stopMic();
     askForm.hidden = true;
     talk.append(form);
+    if (!panel.hidden) form.focus({ preventScroll: true });
     form.scrollIntoView({ block: 'start' });
 
     const finish = () => {

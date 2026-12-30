@@ -23,7 +23,7 @@ export function checkMessage(input) {
 }
 
 // Visitors aren't signed in, so these three use the server's secret key.
-// They are the only code that does. Keep it that way.
+// Separate usage RPCs in _usage.mjs never receive the message body.
 
 export async function findOwner(id) {
   const answer = await askSupabase(

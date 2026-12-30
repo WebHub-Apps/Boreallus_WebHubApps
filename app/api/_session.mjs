@@ -12,7 +12,7 @@ export const missingSignInKeys = () => getEnvReadiness().missing.filter(name => 
 export const missingServerKeys = () => getEnvReadiness().missing.filter(name => ['SUPABASE_URL', 'SUPABASE_SECRET_KEY'].includes(name));
 
 // Ask Supabase something. Always gives back { ok, status, data } and never crashes.
-// "asServer" uses the secret key, which skips the privacy rules. Only _messages.mjs may use it.
+// "asServer" uses the secret key, which skips the privacy rules. Only _messages.mjs and the narrow usage RPCs may use it.
 export async function askSupabase(path, { method = 'GET', token, body, prefer, asServer } = {}) {
   const key = (asServer ? process.env.SUPABASE_SECRET_KEY : process.env.SUPABASE_PUBLISHABLE_KEY).trim();
   const headers = { apikey: key, 'Content-Type': 'application/json' };

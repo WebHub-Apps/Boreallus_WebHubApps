@@ -1,9 +1,10 @@
 // /api/agent: a visitor asks a question and she answers.
 // Send { "business_id": "…", "question": "…" }.
-// Back comes { "status", "needs_message", "answer" }. The status is answered, unknown, ai_disclosure or emergency.
+// Back comes { "status", "needs_message", "answer" }. The status is answered, unknown, ai_disclosure, message_only or emergency.
 // Never log or save the question. It can hold private things.
 
 import { widgetOriginAllowed } from './_look.mjs';
+import { reserveReply } from './_usage.mjs';
 import { askAI } from './_ai.mjs';
 import { isId } from './_business.mjs';
 import { emergencyAnswer } from './_engine.mjs';
@@ -29,7 +30,7 @@ async function handle(request) {
   const input = await readJson(request, { publicWidget: true });
   const question = typeof input?.question === 'string' ? input.question.trim() : '';
   const fields = {};
-  if (!isId(input?.business_id)) fields.business_id = 'Please send the business’s ID.';
+  if (typeof input?.business_id !== 'string' || !isId(input.business_id)) fields.business_id = 'Please send the business’s ID.';
   if (!question || question.length > 300) fields.question = 'Please write a question, up to 300 characters.';
   if (Object.keys(fields).length) return sendError(400, [], fields);
 
@@ -40,12 +41,33 @@ async function handle(request) {
 
   const { status, business } = await loadBusiness(input.business_id);
   if (status !== 200) return sendError(status, []);
-  try {
-    return sendJson(200, await askAI(business, question, { practiceOnly: missingSignInKeys().length > 0 }));
-  } catch {
-    console.error('Agent: the AI adapter failed'); // never the question
-    return sendError(503, []);
+  const practiceOnly = missingSignInKeys().length > 0;
+  const slot = await reserveReply(input.business_id, practiceOnly);
+  if (!slot || slot.status === 'message_only') {
+    if (!slot) console.error('Agent: could not reserve usage');
+    return messageOnly(slot?.cap_reached === true);
   }
+
+  let reply;
+  try {
+    reply = await askAI(business, question, { practiceOnly });
+  } catch {
+    console.error('Agent: the AI adapter failed');
+  }
+  // Unknown answers, AI disclosure and provider errors give the slot back.
+  // A late worker must never publish an answer after its reservation expired.
+  if (!await slot.finish(reply?.status === 'answered')) {
+    console.error('Agent: could not settle usage');
+    return messageOnly(false);
+  }
+  return reply ? sendJson(200, reply) : sendError(503, []);
+}
+
+function messageOnly(capReached) {
+  return sendJson(200, {
+    status: 'message_only', cap_reached: capReached, needs_message: true,
+    answer: 'I can take a message for the owner. Please leave your question and an email where they can reach you.',
+  });
 }
 
 export const OPTIONS = widgetPreflight;

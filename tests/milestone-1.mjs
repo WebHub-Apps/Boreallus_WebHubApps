@@ -7,7 +7,7 @@ import { startServer } from '../scripts/serve.mjs';
 import { ENV_NAMES } from '../app/api/_env.mjs';
 
 let server, site;
-const OPTIONAL = ['OPENAI_API_KEY', 'GEMINI_API_KEY', 'PERPLEXITY_API_KEY'];
+const OPTIONAL = ['OPENAI_API_KEY', 'GEMINI_API_KEY', 'PERPLEXITY_API_KEY', 'ANTHROPIC_MODEL'];
 const NEEDED = ENV_NAMES.filter(name => !OPTIONAL.includes(name));
 
 before(async () => {

@@ -22,7 +22,7 @@
 
 - **Core flow:** a visitor taps the character, types or speaks a question, then reads or listens to a short answer in their language.
 - **When she doesn't know:** she says so and offers to take a message. The owner gets it by email, replies, and can approve the answer as a new fact.
-- **Failure and recovery:** visitors can type if voice fails and retry if the service is busy. She says a message was sent only after the email has really gone out.
+- **Failure and recovery:** visitors can type if voice fails and retry if the service is busy. She confirms real email dispatch only after Resend accepts it and returns an ID; inbox delivery is separate. Practice messages are always labeled.
 - **In scope:** the chat widget, the look options below, messages by email, owner sign-in, Teach her, and one AI provider.
 - **Later:** booking, payments through the chat, text alerts, phone calls, the self-service Bot Studio, more AI providers, client-supplied keys and saved transcripts.
 

@@ -7,7 +7,7 @@ document.querySelectorAll('form[method="post"]').forEach(form => {
 
   form.addEventListener('submit', () => {
     button.disabled = true;
-    button.textContent = 'Saving…';
+    button.textContent = form.dataset.wait ?? 'Saving…';
   });
 
   // Coming back with the Back button shows the old page, so wake the button up again

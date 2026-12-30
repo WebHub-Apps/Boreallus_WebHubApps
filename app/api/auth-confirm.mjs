@@ -11,11 +11,12 @@ const looksRight = token => /^[\w-]{20,200}$/.test(token ?? '');
 export function GET(request) {
   const token = new URL(request.url).searchParams.get('token_hash');
   if (missingSignInKeys().length || !looksRight(token)) return redirect('/login?message=link');
-  return showPage('Finish signing in', `    <p>You’ll be signed in on this browser. Only continue if you asked for this link. It lasts 45 seconds.</p>
-    <form method="post" action="/auth/confirm">
+  return showPage('Finish signing in', `    <p>You’ll be signed in on this browser. Only continue if you asked for this link.</p>
+    <form method="post" action="/auth/confirm" data-wait="Signing in…">
       <input type="hidden" name="token_hash" value="${safe(token)}">
       <button>Sign in</button>
-    </form>`);
+    </form>
+    <script src="/forms.js"></script>`);
 }
 
 export async function POST(request) {

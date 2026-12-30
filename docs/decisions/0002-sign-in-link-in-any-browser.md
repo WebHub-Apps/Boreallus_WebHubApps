@@ -23,3 +23,7 @@ The link works once and lasts 45 seconds. Supabase enforces both, counting from 
 ```
 
 `{{ .SiteURL }}` is the live site, so links asked for on a preview or your own computer also open the live site.
+
+## Update, December 29, 2026
+
+45 seconds was too short. The logs show Nicolas pressing the button 57 and 50 seconds after the emails were requested, so both links had already expired. The pages no longer name a number, so the setting can change without changing code. **Recommended: 600 seconds (10 minutes)** for **Email OTP expiration**. The link still works only once.

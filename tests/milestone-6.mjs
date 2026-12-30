@@ -68,6 +68,59 @@ test('Claude request uses native API, bounded tokens, tenant facts only, and ren
   assert.equal(calls[1].body.model, 'custom-model');
 });
 
+test('the live route requests structured fact IDs and returns the original approved service text', async () => {
+  database(); liveAI();
+  const service = 'Business websites start at $95.';
+  respond = call => {
+    if (call.url.endsWith('/rpc/agent_knowledge')) {
+      return json({ name: 'Example Studio', facts: [fact, { topic: 'services', body: service }] });
+    }
+    return selection({ status: 'answered', fact_ids: [2] });
+  };
+  const result = await (await ask('How much is a business website?')).json();
+  assert.deepEqual(result, { status: 'answered', needs_message: false, answer: service });
+  assert.equal(calls.length, 2);
+  const format = calls[1].body.output_config?.format;
+  assert.equal(format?.type, 'json_schema');
+  assert.equal(format.schema.type, 'object');
+  assert.equal(format.schema.additionalProperties, false);
+  assert.deepEqual(format.schema.required, ['status', 'fact_ids']);
+  assert.deepEqual(format.schema.properties.status.enum, ['answered', 'unknown']);
+  assert.deepEqual(format.schema.properties.fact_ids, { type: 'array', items: { type: 'integer' } });
+  assert.ok(!JSON.stringify(format).includes(service));
+});
+
+test('real unknowns and provider failures offer a message for different reasons', async () => {
+  liveAI();
+  respond = () => selection({ status: 'unknown', fact_ids: [] });
+  const unknown = await askAI(business, question);
+  assert.match(unknown.answer, /don’t have an approved answer/);
+  assert.equal(logs.length, 0);
+  for (const [reply, category] of [
+    [() => json({ error: SECRET_TEXT }, 401), 'HTTP 401'],
+    [() => json({ error: SECRET_TEXT }, 429), 'HTTP 429'],
+    [() => json({ error: SECRET_TEXT }, 503), 'HTTP 503'],
+    [() => new Response(SECRET_TEXT), 'invalid envelope'],
+    [() => selection({ status: 'answered', fact_ids: [1] }, 'max_tokens'), 'truncated'],
+    [() => selection({ status: 'answered', fact_ids: [1] }, 'refusal'), 'refusal'],
+    [() => json({ stop_reason: 'end_turn', content: [] }), 'invalid text block'],
+    [() => json({ stop_reason: 'end_turn', content: [{ type: 'text', text: SECRET_TEXT }] }), 'invalid JSON'],
+    [() => selection({ status: 'answered', fact_ids: [999] }), 'invalid selection'],
+    [() => { throw new Error(SECRET_TEXT); }, 'network'],
+  ]) {
+    respond = reply;
+    const result = await askAI(business, SECRET_TEXT);
+    assert.equal(result.status, 'unknown');
+    assert.equal(result.needs_message, true);
+    assert.match(result.answer, /try again or leave a message/i);
+    assert.doesNotMatch(result.answer, /approved answer/);
+    assert.equal(logs.at(-1), 'Claude: answer unavailable - ' + category);
+    assert.ok(!result.answer.includes(SECRET_TEXT));
+  }
+  assert.ok(!logs.join(' ').includes(SECRET_TEXT));
+  assert.equal(calls.length, 11, 'no automatic retry');
+});
+
 test('Claude unknown, hallucinations, extra prose, truncated output and invalid references fail closed', async () => {
   liveAI();
   for (const bad of [
@@ -108,6 +161,7 @@ test('Claude and Resend abort stalled upstream requests without logging input', 
   liveAI(); liveEmail();
   respond = ({ signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error(SECRET_TEXT)), { once: true }));
   assert.equal((await askAI(business, SECRET_TEXT, { timeoutMs: 5 })).status, 'unknown');
+  assert.equal(logs.at(-1), 'Claude: answer unavailable - timeout');
   assert.deepEqual(await sendEmail({ to: 'owner@example.com', subject: 'Test', text: SECRET_TEXT }, { timeoutMs: 5 }), { sent: false, practice: false });
   assert.ok(calls.every(call => call.signal.aborted));
   assert.ok(!logs.join(' ').includes(SECRET_TEXT));

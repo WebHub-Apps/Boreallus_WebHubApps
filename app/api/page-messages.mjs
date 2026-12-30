@@ -6,15 +6,16 @@
 
 import { TOPICS, checkFact, isId, oneLine, readBusiness } from './_business.mjs';
 import { sendEmail } from './_email.mjs';
+import { getEnvReadiness } from './_env.mjs';
 import { input, readForm, select, textarea } from './_form.mjs';
 import { listMessages, markReplied, saveReply, teachFromMessage } from './_messages.mjs';
 import { idFrom, noAccess, redirect, safe, showPage, tryLater } from './_page.mjs';
 import { getSession, isFromOurSite } from './_session.mjs';
 
-const DELIVERY = { sent: '', pending: 'We don’t know yet if the email about this reached you.', failed: 'The email about this message failed.' };
+const DELIVERY = { sent: '', pending: 'Email dispatch is not confirmed (possibly a practice message).', failed: 'The email about this message failed.' };
 
 function replyPart(message, mayChange, box, address) {
-  if (message.replied_at) return `<p>Your reply (practice, not really emailed):</p>\n        <p class="words">${safe(message.owner_reply)}</p>`;
+  if (message.replied_at) return `<p>Recorded reply (see dispatch confirmation when sending; earlier replies may be practice):</p>\n        <p class="words">${safe(message.owner_reply)}</p>`;
   if (!mayChange) return '<p>No reply yet.</p>';
   return `<form method="post" action="${address}"><input type="hidden" name="action" value="reply"><input type="hidden" name="message" value="${message.id}">
 ${textarea('reply', 'Private reply', { ...box('reply', message.owner_reply), more: 'maxlength="2000" required' })}
@@ -61,7 +62,7 @@ function show(business, messages, { values = {}, errors = {}, note = '', status 
     </section>`;
   });
   return showPage('Messages', `    <p role="status">${safe(note)}</p>
-    <p>For <strong>${safe(business.name)}</strong>. Practice mode: no real emails go out yet.</p>${cards.join('') || '\n    <p>No messages yet.</p>'}
+    <p>For <strong>${safe(business.name)}</strong>. ${getEnvReadiness().ready.email ? 'Live email is configured. Dispatch acceptance is not inbox delivery.' : 'Live email is not fully configured. Without a key, only practice messages are made.'}</p>${cards.join('') || '\n    <p>No messages yet.</p>'}
     ${messages.length === 50 ? '<p>These are the newest 50.</p>' : ''}
     <p><a href="/app/business/${business.id}">Back to ${safe(business.name)}</a></p>
     <script src="/forms.js"></script>`, { status, cookies });
@@ -83,7 +84,7 @@ async function open(request) {
   return { session, business, messages: list.messages, cookies };
 }
 
-const NOTES = { replied: 'Reply saved as sent. Practice mode: no real email went out.', taught: 'She learned it. The next visitor who asks gets this answer.' };
+const NOTES = { replied: 'Practice reply recorded. No real email went out.', practice: 'Practice reply saved as a draft. No real email went out.', taught: 'She learned it. The next visitor who asks gets this answer.' };
 
 export async function GET(request) {
   const { stop, business, messages, cookies } = await open(request);
@@ -120,9 +121,15 @@ export async function POST(request) {
   const saved = await saveReply(session, business.id, message.id, reply);
   if (saved.status !== 200) return again(saved.status, saved.status === 409 ? 'This message already has a reply.' : 'We couldn’t send it. Please try again.');
 
-  const { sent } = await sendEmail({ to: message.visitor_contact, subject: `Reply from ${business.name}`, text: reply }).catch(() => ({ sent: false }));
-  if (!sent) return again(502, 'The email failed, so your reply was NOT sent. Your words are saved here.');
+  const { sent, practice } = await sendEmail({ to: message.visitor_contact, subject: `Reply from ${business.name}`, text: reply, idempotencyKey: `private-reply/${message.id}` }).catch(() => ({ sent: false }));
+  if (!sent) {
+    console.error('Private reply: email dispatch not confirmed');
+    return again(502, practice ? 'Practice email failed, so your reply was NOT sent. Your words are saved here.' : 'Dispatch was NOT confirmed. Your words are saved here. Check the email status before retrying.');
+  }
+  if (practice && process.env.VERCEL) return done('practice');
   const marked = await markReplied(session, business.id, message.id);
-  if (marked.status !== 200) return again(503, 'Your reply was sent, but we couldn’t save that. Please don’t send it again.');
-  return done('replied');
+  if (marked.status !== 200) return again(503, 'The adapter accepted the reply, but we couldn’t save that status. Please don’t send it again.');
+  if (practice) return done('replied');
+  const updated = messages.map(one => one.id === message.id ? { ...one, owner_reply: reply, replied_at: new Date().toISOString() } : one);
+  return show(business, updated, { note: 'Resend accepted the private reply for dispatch. Inbox delivery is not confirmed.', cookies });
 }

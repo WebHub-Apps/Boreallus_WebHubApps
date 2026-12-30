@@ -1,4 +1,4 @@
-// How she decides what to say. No AI yet: Milestone 6 adds Claude behind these same rules.
+// The deterministic guard and zero-key answer engine.
 // The order matters: 1. emergencies, 2. "are you an AI?", 3. approved facts, 4. "I don't know".
 // She repeats an approved fact word for word, so she can't invent a price, a time or a promise.
 // When she isn't sure that a fact answers the question, she says she doesn't know.
@@ -92,9 +92,20 @@ function understand(question) {
 }
 
 // "Is there a swimming pool?" is the same question as "Do you have a swimming pool?"
+function hourDetails(text) {
+  const value = simple(text);
+  const days = value.match(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekdays?|weekends?|today|tomorrow|tonight)\b/g) ?? [];
+  const action = /\b(clos(e|es|ed|ing))\b/.test(value) ? 'close' : /\b(open|opens|opening)\b/.test(value) ? 'open' : '';
+  return { days: [...new Set(days)].sort().join(','), action };
+}
+
 function sameQuestion(one, other) {
   if (words(one).join(' ') === words(other).join(' ')) return true;
   const [a, b] = [understand(one), understand(other)];
+  if (a.topics.includes('hours') || b.topics.includes('hours')) {
+    const x = hourDetails(one), y = hourDetails(other);
+    if (x.days !== y.days || x.action !== y.action) return false;
+  }
   const same = (list, list2) => list.length === list2.length && list.every(item => list2.includes(item));
   return a.subject.length > 0 && same(a.subject, b.subject) && same(a.topics, b.topics);
 }
@@ -135,15 +146,20 @@ export const emergencyAnswer = question => {
   return answer && reply('emergency', answer);
 };
 
+export const disclosureAnswer = (business, question) => ASKS_WHAT_SHE_IS.test(simple(question))
+  ? reply('ai_disclosure', `I’m an AI assistant for ${business.name}, not a human. I answer from facts the owner has approved.`)
+  : null;
+
+export const unknownAnswer = business => reply('unknown', `I don’t have an approved answer for that. Please leave a message for the owner of ${business.name}.`, true);
+
 // "business" is { name, facts }, and the facts must already be approved
 export function answerQuestion(business, question) {
   const urgent = emergencyAnswer(question);
   if (urgent) return urgent;
 
-  if (ASKS_WHAT_SHE_IS.test(simple(question))) {
-    return reply('ai_disclosure', `I’m an AI assistant for ${business.name}, not a human. I answer from facts the owner has approved.`);
-  }
+  const disclosure = disclosureAnswer(business, question);
+  if (disclosure) return disclosure;
   const found = findFacts(business.facts, question).slice(0, 3);
   if (found.length) return reply('answered', found.map(fact => fact.body).join('\n\n'));
-  return reply('unknown', `I don’t have an approved answer for that. Please leave a message for the owner of ${business.name}.`, true);
+  return unknownAnswer(business);
 }

@@ -18,7 +18,7 @@ async function loadBusiness(id) {
   }
   const { ok, status, data } = await askSupabase('/rest/v1/rpc/agent_knowledge', { method: 'POST', body: { business: id } });
   if (!ok) {
-    console.error('Agent could not load facts:', status, data?.code ?? 'no code'); // never the question
+    console.error('Agent could not load facts:', status); // never the question
     return { status: 503 };
   }
   return data ? { status: 200, business: data } : { status: 404 };
@@ -39,7 +39,7 @@ export async function POST(request) {
   const { status, business } = await loadBusiness(input.business_id);
   if (status !== 200) return sendError(status, []);
   try {
-    return sendJson(200, await askAI(business, question));
+    return sendJson(200, await askAI(business, question, { practiceOnly: missingSignInKeys().length > 0 }));
   } catch {
     console.error('Agent: the AI adapter failed'); // never the question
     return sendError(503, []);

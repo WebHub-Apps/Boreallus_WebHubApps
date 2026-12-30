@@ -167,6 +167,39 @@ A visitor asks something she doesn't know and leaves a message. The owner replie
 
 ---
 
+## M06 · Live External Integrations
+
+**Status** — Implemented and offline tested; live acceptance pending
+**Owner** — Aurora / Codex
+**Baseline** — `main` at `df7fda9`, branch `milestone-6-live-integrations`
+
+### Objective
+
+Claude selects approved business facts, and Resend accepts real owner notifications and private replies. Teach her remains separate.
+
+### Scope
+
+- Native fetch, server-only credentials, no packages, no TypeScript and no new tables or migrations.
+- Deterministic emergency and AI identity guards; model output can select only existing approved fact IDs. Uncertain or invalid responses hand off.
+- Real notification status changes to sent only after provider acceptance with an ID; historical mock statuses are not delivery proof. Private reply failures retain an unsent draft.
+- Keep verification limited to the owner's controlled iPhone test. Public abuse protection, usage ceilings, billing and visual polish remain later milestones.
+
+### Acceptance and evidence
+
+| Acceptance criterion | Check | Result | Evidence |
+| --- | --- | --- | --- |
+| Zero-key build and regressions | `npm ci`, `typecheck`, `lint`, `build`, `test:milestone-5` | Passed | See M6 verification transcript |
+| AI and email adapter contracts | `npm run test:milestone-6` | Passed offline | 60 of 60 tests, including earlier milestones; provider HTTP mocked |
+| Live iPhone Safari loop | One approved answer, unknown message, real owner email, private reply and separate Teach her | Pending | Nick to configure and test; no live provider request was made |
+
+### Review
+
+- **Simulated or untested** — Provider and Supabase calls in M6 tests are stubs; real API model access, sender verification, delivery, and Safari on M6 are untested. Nick separately reported Phase 1 verified and showed the M5 widget answering hours on an iPhone.
+- **Open issues** — No quota/rate controls for the public widget yet; configure provider cost limits and restrict access before enabling live keys. No production change, paid call, or merge by this branch.
+- **Decision** — Await Nick's review and live acceptance. See `docs/M6-VERIFICATION.md`.
+
+---
+
 Copy this blank entry for the next milestone.
 
 ## M00 · [Milestone name]

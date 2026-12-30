@@ -36,7 +36,7 @@
     <button class="open" type="button">Ask a question</button>
     <div class="panel" role="dialog" aria-label="AI assistant" hidden>
       <div class="top"><strong>AI assistant</strong><button class="close" type="button">Close</button></div>
-      <div class="talk" aria-live="polite"><p>Hi! What would you like to know?</p></div>
+      <div class="talk" aria-live="polite"><p>Hi! What would you like to know?</p><p>Questions may be processed by an AI provider. Please avoid sensitive details.</p></div>
       <form class="ask">
         <label for="q">Your question</label>
         <input id="q" maxlength="300" autocomplete="off" required>
@@ -104,7 +104,7 @@
       <label for="m-question">Your question</label><textarea id="m-question" name="question" maxlength="1000" rows="3"></textarea>
       <label for="m-name">Your name (optional)</label><input id="m-name" name="visitor_name" maxlength="80" autocomplete="name">
       <label for="m-contact">Your email</label><input id="m-contact" name="visitor_contact" type="email" maxlength="254" autocomplete="email">
-      <p>The business will see what you write here.</p>
+      <p>The business will see what you write here and can reply by email.</p>
       <p class="bad" role="alert"></p>
       <button>Send message</button> <button class="close" type="button">No thanks</button>`;
     form.elements.question.value = question;
@@ -128,9 +128,9 @@
       problem.textContent = '';
       try {
         const { ok, data } = await send('/api/message', { organization_id: business, ...Object.fromEntries(new FormData(form)) });
-        if (ok && data.status === 'sent') { // only now may we say it was sent
+        if (ok && (data.status === 'sent' || data.status === 'practice')) { // practice is never real dispatch
           finish();
-          say('Thank you! Your message was sent to the owner.');
+          say(data.practice ? 'Practice message accepted. No real email was sent.' : 'Thank you! Your message was saved and accepted for email dispatch.');
           if (data.urgent) say(data.urgent);
           return;
         }

@@ -7,12 +7,12 @@ const SERVICES = {
   app: ['APP_URL', 'ADMIN_EMAIL'],
   database: ['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_SECRET_KEY'],
   ai: ['ANTHROPIC_API_KEY'],
-  email: ['RESEND_API_KEY'],
+  email: ['RESEND_API_KEY', 'RESEND_FROM_EMAIL'],
   payments: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET'],
 };
 
 // Boreallis starts with one AI, so these can stay empty without being reported as missing.
-const OPTIONAL = ['OPENAI_API_KEY', 'GEMINI_API_KEY', 'PERPLEXITY_API_KEY'];
+const OPTIONAL = ['OPENAI_API_KEY', 'GEMINI_API_KEY', 'PERPLEXITY_API_KEY', 'ANTHROPIC_MODEL'];
 
 export const ENV_NAMES = [...Object.values(SERVICES).flat(), ...OPTIONAL];
 

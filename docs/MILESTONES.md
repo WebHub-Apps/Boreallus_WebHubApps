@@ -101,7 +101,7 @@ A signed-in person adds a business, its look and its facts, and nobody else can 
 
 ## M04 · Core Engine & Business Workflow Pipe
 
-**Status** — Built. Live check still to be done  
+**Status** — Verified by Nicolas  
 **Owner** — Claude  
 **Baseline** — `main` at `7c567d4`, branch `milestone-4-core-engine`
 
@@ -122,13 +122,47 @@ She answers from facts the owner approved, and says so when she doesn't know.
 | --- | --- | --- | --- |
 | Zero-key build and no regression | `npm ci`, `typecheck`, `lint`, `build` and the Milestone 1 to 3 tests with no keys | Passed | Exit code 0, 25 of 25 tests |
 | Her rules and privacy | `npm run test:milestone-4`, and `tests/rls-milestone-4.sql` on an empty Postgres 16 | Passed | 37 of 37 tests, 19 of 19 rules |
-| Live on an iPhone | Approve a fact, ask a known and an unknown question, reload | Untested | Passed only against a pretend Supabase |
+| Live on an iPhone | Approve a fact, ask a known and an unknown question, reload | Passed | Nicolas tested it on his iPhone, December 29, 2026 |
 
 ### Review
 
 - **Simulated or untested** — Supabase was simulated in the automatic test. Not tested on a real iPhone or in Safari.
 - **Known limits** — She matches words and understands little else, so she sometimes says she doesn't know when a fact is there. Except for emergencies and "are you a person?", she only understands English. Emergencies are found by a list of phrases, which can't cover everything.
-- **Open issues** — Migration 0003 must run on the live Supabase project before this is merged.
+- **Open issues** — None. Migration 0003 ran on the live project after the merge, so the business page failed for a few minutes. Since then, migrations run first.
+- **Decision** — Verified and merged by Nicolas, December 29, 2026, pull requests #7 and #8.
+
+---
+
+## M05 · Complete End-to-End Bare Skeleton Loop (Mock Adapters)
+
+**Status** — Built. Live check still to be done  
+**Owner** — Claude  
+**Baseline** — `main` at `ac42a5c`, branch `milestone-5-skeleton-loop`
+
+### Objective
+
+A visitor asks something she doesn't know and leaves a message. The owner replies privately, teaches her separately, and the next visitor gets the answer.
+
+### Scope
+
+- Include the `messages` table, `POST /api/message`, the widget `boreallis.js` with a test page, the Messages page, and adapters for AI and email.
+- Defer real AI and real email to Milestone 6, and the `usage` table and limits to Milestone 8.
+- The widget works only on our own site for now. Other websites need a list of allowed addresses first.
+- Preserve the Milestone 1 to 4 pages, tables, rules and tests.
+
+### Acceptance and evidence
+
+| Acceptance criterion | Check | Result | Evidence |
+| --- | --- | --- | --- |
+| Plain JavaScript, zero keys, no regression | `npm ci`, `typecheck`, `lint`, `build` and the Milestone 1 to 4 tests with no keys | Passed | Exit code 0, 37 of 37 tests |
+| Migration and full loop | `npm run test:milestone-5`, and `tests/rls-milestone-5.sql` on an empty Postgres 16 | Passed | 49 of 49 tests, 29 of 29 rules |
+| Live on an iPhone | The whole loop at `/widget-test.html?business=…` and in Messages | Untested | Passed only against a pretend Supabase |
+
+### Review
+
+- **Simulated or untested** — No real email goes out, and the pages say so. Supabase was simulated in the automatic test. Not tested on a real iPhone or in Safari.
+- **Known limits** — `/api/message` is public with no limit yet, so someone could fill the inbox with junk. Each message can have one reply.
+- **Open issues** — Migration 0004 must run on the live Supabase project **before** this is merged.
 - **Decision** — Waiting for Nicolas.
 
 ---

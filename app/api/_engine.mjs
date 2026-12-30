@@ -82,11 +82,29 @@ function root(word) {
 }
 const words = text => simple(text).match(/[\p{L}\p{N}]+/gu) ?? [];
 
-function findFacts(facts, question) {
+// What a question is about: the topics it asks for, and its other important words
+function understand(question) {
   const text = simple(question);
   const topics = Object.keys(ASKS).filter(topic => ASKS[topic].test(text));
   const skip = new Set(topics.flatMap(topic => TOPIC_WORDS[topic].split(' ')));
   const subject = [...new Set(words(question).filter(word => !SMALL_WORDS.has(word) && !skip.has(word)).map(root))];
+  return { text, topics, subject };
+}
+
+// "Is there a swimming pool?" is the same question as "Do you have a swimming pool?"
+function sameQuestion(one, other) {
+  if (words(one).join(' ') === words(other).join(' ')) return true;
+  const [a, b] = [understand(one), understand(other)];
+  const same = (list, list2) => list.length === list2.length && list.every(item => list2.includes(item));
+  return a.subject.length > 0 && same(a.subject, b.subject) && same(a.topics, b.topics);
+}
+
+function findFacts(facts, question) {
+  // The owner already taught her this exact question
+  const taught = facts.filter(fact => fact.question && sameQuestion(fact.question, question));
+  if (taught.length) return taught.slice(-1); // the newest one
+
+  const { text, topics, subject } = understand(question);
   const has = topic => topics.includes(topic);
 
   // "What are your hours?" names a topic and nothing else, so every fact on that topic answers it

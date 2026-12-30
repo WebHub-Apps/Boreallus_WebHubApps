@@ -3,8 +3,9 @@
 // Back comes { "status", "needs_message", "answer" }. The status is answered, unknown, ai_disclosure or emergency.
 // Never log or save the question. It can hold private things.
 
+import { askAI } from './_ai.mjs';
 import { isId } from './_business.mjs';
-import { answerQuestion, emergencyAnswer } from './_engine.mjs';
+import { emergencyAnswer } from './_engine.mjs';
 import { EXAMPLE, EXAMPLE_ID } from './_example.mjs';
 import { readJson, sendError, sendJson } from './_json.mjs';
 import { askSupabase, missingSignInKeys } from './_session.mjs';
@@ -36,5 +37,11 @@ export async function POST(request) {
   if (urgent) return sendJson(200, urgent);
 
   const { status, business } = await loadBusiness(input.business_id);
-  return status === 200 ? sendJson(200, answerQuestion(business, question)) : sendError(status, []);
+  if (status !== 200) return sendError(status, []);
+  try {
+    return sendJson(200, await askAI(business, question));
+  } catch {
+    console.error('Agent: the AI adapter failed'); // never the question
+    return sendError(503, []);
+  }
 }

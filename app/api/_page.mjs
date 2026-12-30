@@ -41,3 +41,8 @@ ${body}
 
 // For when Supabase doesn't answer
 export const tryLater = cookies => showPage('Please try again', '    <p>We couldn’t load this. Wait a moment, then reload the page.</p>', { status: 503, cookies });
+
+export const noAccess = cookies => showPage('You can’t open this', '    <p>This business doesn’t exist, or it belongs to someone else.</p>\n    <p><a href="/app">Back to My Boreallis</a></p>', { status: 403, cookies });
+
+// The business is the long code in the address
+export const idFrom = request => request.url.match(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i)?.[0];

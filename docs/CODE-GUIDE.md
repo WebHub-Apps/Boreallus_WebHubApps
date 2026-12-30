@@ -57,6 +57,19 @@ What each file does, in plain English. **Update this in every pull request that 
 | `app/tester.js` | The "Try her" box on a business's page |
 | `supabase/migrations/0003_fact_approval.sql` | Adds approval to facts, and the one thing visitors may read |
 
+## Messages and the chat on a website
+
+| File | What it does |
+| --- | --- |
+| `app/boreallis.js` | The widget: the chat a business adds to its website |
+| `app/widget-test.html` | A pretend website for testing the widget |
+| `app/api/message.mjs` | `/api/message`: saves a visitor's message, emails the owner, then says "sent" |
+| `app/api/page-messages.mjs` | The Messages page: a private reply and Teach her, kept separate |
+| `app/api/_messages.mjs` | Checks, saves and reads messages. The only file that uses the secret key |
+| `app/api/_ai.mjs` | The AI adapter. Our own rules for now, Claude later |
+| `app/api/_email.mjs` | The email adapter. It only pretends for now, Resend later |
+| `supabase/migrations/0004_messages.sql` | Makes the messages table and its rules, and lets a fact remember its question |
+
 ## The tools that check our work
 
 | Command | File | What it does |
@@ -69,7 +82,8 @@ What each file does, in plain English. **Update this in every pull request that 
 | `npm run test:milestone-2` | `tests/milestone-2.mjs` | Signs in and out with a pretend Supabase. Also runs the Milestone 1 test |
 | `npm run test:milestone-3` | `tests/milestone-3.mjs` | Adds and reads businesses with a pretend Supabase. Also runs the earlier tests |
 | `npm run test:milestone-4` | `tests/milestone-4.mjs` | Asks her questions and approves facts. Also runs the earlier tests |
-| See the top of each file | `tests/rls.sql`, `tests/rls-milestone-3.sql`, `tests/rls-milestone-4.sql` | Checks the database rules by acting as different people |
+| `npm run test:milestone-5` | `tests/milestone-5.mjs` | Runs the whole loop, from question to taught answer. Also runs the earlier tests |
+| See the top of each file | `tests/rls.sql` and `tests/rls-milestone-3.sql` to `-5.sql` | Checks the database rules by acting as different people |
 
 `tests/business-example.json` is a made-up business that the tests share. `scripts/files.mjs` finds files for the other scripts. `package.json` holds the list of commands. `package-lock.json` is written by npm, so don't edit it.
 
@@ -122,5 +136,8 @@ What each file does, in plain English. **Update this in every pull request that 
 | Organization | Our database's word for one business |
 | JSON | A tidy way to write data so programs can read it |
 | 400, 401, 403 | Answers that mean: wrong details, not signed in, not allowed |
+| Adapter | One small file that talks to an outside service, so we can swap the service without touching the rest |
+| Widget | A small piece of our app that runs on someone else's website |
+| Shadow DOM | A sealed box in a page. The website's styles can't get in, and ours can't get out |
 
 New words go here when they first come up.

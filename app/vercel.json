@@ -8,6 +8,7 @@
     { "source": "/app", "destination": "/api/workspace" },
     { "source": "/app/new", "destination": "/api/page-new-business" },
     { "source": "/app/business/:id", "destination": "/api/page-business" },
+    { "source": "/app/business/:id/messages", "destination": "/api/page-messages" },
     { "source": "/app/:path*", "destination": "/api/workspace" }
   ]
 }

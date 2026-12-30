@@ -4,13 +4,8 @@
 
 import { CHARACTERS, CHAT_BOXES, MODES, TOPICS, TYPES, addFact, changeFact, checkFact, readBusiness } from './_business.mjs';
 import { readForm, select, textarea } from './_form.mjs';
-import { redirect, safe, showPage, tryLater } from './_page.mjs';
+import { idFrom, noAccess, redirect, safe, showPage, tryLater } from './_page.mjs';
 import { getSession, isFromOurSite } from './_session.mjs';
-
-const noAccess = cookies => showPage('You can’t open this', '    <p>This business doesn’t exist, or it belongs to someone else.</p>\n    <p><a href="/app">Back to My Boreallis</a></p>', { status: 403, cookies });
-
-// The business is the long code in the address
-const idFrom = request => request.url.match(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i)?.[0];
 
 const row = (label, value) => `<li>${label} <strong>${safe(value)}</strong></li>`;
 
@@ -33,7 +28,8 @@ ${textarea('body', 'Fact', { ...box('body'), more: 'maxlength="500" required' })
             <button>Save changes</button>
           </form>
         </details>`;
-  return `<li class="fact"><strong>${TOPICS[fact.topic]}</strong> <span>${safe(fact.body)}</span>
+  return `<li class="fact"><strong>${TOPICS[fact.topic]}</strong> <span>${safe(fact.body)}</span>${fact.question ? `
+        <em>Answers: “${safe(fact.question)}”</em>` : ''}
         <em>${fact.approved ? 'Approved. She may say this.' : 'Not approved. She won’t say this.'}</em>${mayChange ? controls : ''}</li>`;
 }
 
@@ -74,6 +70,8 @@ ${textarea('body', 'New fact', { value: adding ? values.body : '', error: adding
       <script src="/forms.js"></script>`;
 
   return showPage(business.name, `    <p role="status">${safe(message)}</p>
+    <p><a class="button" href="${address}/messages">Messages</a></p>
+    <p><a href="/widget-test.html?business=${business.id}">Try the chat like a visitor</a></p>
     <section aria-labelledby="facts">
       <h2 id="facts">Facts</h2>
       <p>She only says the facts you approve.</p>

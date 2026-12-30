@@ -28,7 +28,7 @@ What each file does, in plain English. **Update this in every pull request that 
 | `app/api/auth-confirm.mjs` | Where the link in our email lands. It shows a button that starts the session, in any browser |
 | `app/api/auth-callback.mjs` | Where Supabase's standard link lands. It only works in the browser that asked |
 | `app/api/auth-signout.mjs` | Ends the session |
-| `app/api/workspace.mjs` | The `/app` page. Only signed-in people can see it |
+| `app/api/workspace.mjs` | The signed-in `/app` page, with a read-only meter for each business |
 | `app/api/_session.mjs` | Answers "who is this?" and talks to Supabase |
 | `app/api/_page.mjs` | Builds the pages the server writes |
 | `supabase/migrations/0001_auth_profiles_orgs.sql` | Makes the tables for people and businesses, and the rules for who sees what |
@@ -51,7 +51,7 @@ What each file does, in plain English. **Update this in every pull request that 
 
 | File | What it does |
 | --- | --- |
-| `app/api/agent.mjs` | `/api/agent`: takes a question, loads the approved facts and sends her answer |
+| `app/api/agent.mjs` | `/api/agent`: routes emergencies, checks the business and reserves usage before answering from approved facts |
 | `app/api/_engine.mjs` | Her rules, in order: emergencies, "are you an AI?", approved facts, "I don't know" |
 | `app/api/_example.mjs` | A made-up business for trying her with no keys. Never used on Vercel |
 | `app/tester.js` | The "Try her" box on a business's page |
@@ -70,10 +70,22 @@ What each file does, in plain English. **Update this in every pull request that 
 | `app/widget-test.html` | A pretend website for testing the widget |
 | `app/api/message.mjs` | `/api/message`: saves a visitor's message and records confirmed email dispatch |
 | `app/api/page-messages.mjs` | The Messages page: a private reply and Teach her, kept separate |
-| `app/api/_messages.mjs` | Checks, saves and reads messages. The only file that uses the secret key |
+| `app/api/_messages.mjs` | Checks, saves and reads messages. Uses the secret key only for visitor handoff |
 | `app/api/_ai.mjs` | The AI adapter. Claude selects approved facts; the server repeats their original words. Zero-key practice uses the old rules |
 | `app/api/_email.mjs` | The email adapter. Resend acceptance needs an email ID; practice sends nothing |
 | `supabase/migrations/0004_messages.sql` | Makes the messages table and its rules, and lets a fact remember its question |
+
+## Monthly replies and beta access
+
+| File | What it does |
+| --- | --- |
+| `app/api/_usage.mjs` | Reserves and settles replies, calls the admin RPCs and reads meters with a member’s token. Includes the local example counter |
+| `app/api/_control.mjs` | Checks the confirmed admin session, validates settings and renders the shared read-only meter |
+| `app/api/page-control-room.mjs` | Serves the phone-friendly page and settings form at `/app/control-room` |
+| `app/api/control-room.mjs` | Serves the same admin reads and updates as JSON at `/api/control-room` |
+| `supabase/migrations/0006_usage.sql` | Adds monthly counters, temporary reservations, five beta seats, permissions and database functions |
+| `docs/M8-DB-VERIFY.sql` | Runs seven read-only checks after the migration |
+| `docs/decisions/0007-monthly-replies.md` | Explains the access rules and how simultaneous questions share the last slot |
 
 ## The tools that check our work
 
@@ -90,6 +102,8 @@ What each file does, in plain English. **Update this in every pull request that 
 | `npm run test:milestone-5` | `tests/milestone-5.mjs` | Runs the whole loop, from question to taught answer. Also runs the earlier tests |
 | `npm run test:milestone-6` | `tests/milestone-6.mjs` | Runs earlier tests plus stubbed Claude, Resend, and the live-shaped route loop |
 | `npm run test:milestone-7` | `tests/milestone-7.mjs` | Earlier tests plus 20 look combinations, owner restrictions, browser voice doubles and preview |
+| `npm run test:milestone-8` | `tests/milestone-8.mjs` and `tests/m8-widget.mjs` | Earlier tests plus access, usage, concurrent requests, the message form, privacy and zero-key checks |
+| `node tests/usage-race.mjs` | `tests/usage-race.mjs` and `tests/rls-milestone-8.sql` | Optional isolated PostgreSQL tests for roles, concurrent reservations and beta spots. Never run the fixture in Supabase |
 | See the top of each file | `tests/rls-milestone-7.sql` | Disposable Postgres RLS regression test; never run on live project |
 | See the top of each file | `tests/rls.sql` and `tests/rls-milestone-3.sql` to `-5.sql` | Checks the database rules by acting as different people |
 

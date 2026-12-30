@@ -243,3 +243,24 @@ Copy this blank entry for the next milestone.
 - **Simulated or untested** — [List dependencies and environments.]
 - **Open issues** — [Impact and next action.]
 - **Decision** — [Reviewer, date, and outcome.]
+
+## M08 · Five-business beta and monthly replies
+
+**Status** — Awaiting the live database gate and Nick’s iPhone verification. Keep the PR in Draft.
+
+### Before merge
+
+1. Run `npm run typecheck`, `npm run lint`, `npm run build` and `npm run test:milestone-8` without keys. The suite includes M1–7, mocked provider calls, both admin routes, usage and visitor handoff.
+2. Optional locally with PostgreSQL tools on PATH, run `node tests/usage-race.mjs`. This creates a disposable database. Never run a file from `tests/` in Supabase.
+3. In the Boreallis Supabase SQL Editor, run [0006_usage.sql](../supabase/migrations/0006_usage.sql) once. In a separate query, run [M8-DB-VERIFY.sql](M8-DB-VERIFY.sql). All seven columns must be true. Stop and keep the draft if a check fails.
+4. Check the existing `ADMIN_EMAIL` in Vercel for the intended sign-in. No new variable names. Keep credentials and email addresses out of the repository. Only Nick merges after the database checks pass.
+
+### After the merge deploys
+
+1. In iPhone Safari, open `/app`. A signed-out request to `/app/control-room` or `/api/control-room` returns 401. A different signed-in owner gets 403 and sees only their own read-only usage in My Boreallis.
+2. As Nick, check the business names, approved fact and message totals, and beta spots. On a test business, note the current settings. Set the cap to one more than the count and reload. Use 1 for a fresh business.
+3. Ask a question with an approved answer. Refresh both meters and confirm each increased once. Ask again and check that the AI label stays visible and the message form opens. Decline and try a simulated emergency question. Expect immediate emergency guidance.
+4. Ask another ordinary question and submit one controlled message. Check the owner inbox and Resend delivery for that specific message. A saved message or a successful API response alone does not prove delivery.
+5. Restore the original settings. Check that manual message-only mode works independently of enrollment. Keep the real reply count. No resetting, deleting or editing previous facts or messages.
+
+If deployment fails, restore the prior application build. It will not enforce M8 limits. Keep the new tables and all customer records intact. No billing, launch or M9 work is included.

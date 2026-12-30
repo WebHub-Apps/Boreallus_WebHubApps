@@ -3,10 +3,11 @@
 // The order matters: save it, email the owner, and only then say "sent".
 // Never log what the visitor wrote.
 
+import { widgetOriginAllowed } from './_look.mjs';
 import { sendEmail } from './_email.mjs';
 import { emergencyAnswer } from './_engine.mjs';
 import { EXAMPLE, EXAMPLE_ID } from './_example.mjs';
-import { readJson, sendError, sendJson } from './_json.mjs';
+import { readJson, sendError, sendJson, publicResponse, widgetPreflight } from './_json.mjs';
 import { checkMessage, findOwner, markDelivery, saveMessage } from './_messages.mjs';
 import { missingServerKeys } from './_session.mjs';
 
@@ -16,9 +17,10 @@ function withoutKeys(id) {
   return id === EXAMPLE_ID ? { status: 200, name: EXAMPLE.name, email: 'owner@example.com' } : { status: 404 };
 }
 
-export async function POST(request) {
-  const { message, errors } = checkMessage(await readJson(request));
+async function handle(request) {
+  const { message, errors } = checkMessage(await readJson(request, { publicWidget: true }));
   if (Object.keys(errors).length) return sendError(400, [], errors);
+  if (!await widgetOriginAllowed(request, message.organization_id)) return sendError(403, []);
 
   const practiceOnly = missingServerKeys().length > 0;
   const owner = practiceOnly ? withoutKeys(message.organization_id) : await findOwner(message.organization_id);
@@ -60,3 +62,6 @@ export async function POST(request) {
   // If the message sounds like an emergency, say what to do as well
   return sendJson(201, { status: 'sent', practice, urgent: emergencyAnswer(message.question)?.answer ?? null });
 }
+
+export const OPTIONS = widgetPreflight;
+export async function POST(request) { return publicResponse(await handle(request)); }

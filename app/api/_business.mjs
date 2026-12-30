@@ -112,7 +112,7 @@ export async function listBusinesses(session) {
 export async function readBusiness(session, id) {
   const answer = await askSupabase(
     '/rest/v1/organizations?select=id,name,business_type,website'
-    + ',looks(color,mode,character,chat_box,her_name,greeting,questions)'
+    + ',looks(color,mode,character,chat_box,her_name,greeting,questions,voice_enabled)'
     + ',facts(id,topic,body,question,approved,created_at,updated_at),organization_members(role)'
     + `&id=eq.${id}&organization_members.user_id=eq.${encodeURIComponent(session.user.id)}&facts.order=created_at`,
     session,

@@ -8,12 +8,16 @@ const DAY = 60 * 60 * 24;
 
 // Which sign-in settings are missing? Names only.
 export const missingSignInKeys = () => getEnvReadiness().missing.filter(name => NEEDED.includes(name));
+// And for the few things the server does by itself?
+export const missingServerKeys = () => getEnvReadiness().missing.filter(name => ['SUPABASE_URL', 'SUPABASE_SECRET_KEY'].includes(name));
 
 // Ask Supabase something. Always gives back { ok, status, data } and never crashes.
-export async function askSupabase(path, { method = 'GET', token, body, prefer } = {}) {
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY.trim();
+// "asServer" uses the secret key, which skips the privacy rules. Only _messages.mjs may use it.
+export async function askSupabase(path, { method = 'GET', token, body, prefer, asServer } = {}) {
+  const key = (asServer ? process.env.SUPABASE_SECRET_KEY : process.env.SUPABASE_PUBLISHABLE_KEY).trim();
   const headers = { apikey: key, 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
+  else if (asServer && !key.startsWith('sb_')) headers.Authorization = `Bearer ${key}`; // Supabase's older kind of key
   if (prefer) headers.Prefer = prefer;
   try {
     const url = process.env.SUPABASE_URL.trim().replace(/\/+$/, '') + path;

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Widget test page</title>
+  <style>
+    /* Loud on purpose. If any of this shows up inside the chat, the widget is leaking. */
+    body { margin: 0; padding: 24px; background: #fff7d6; color: #222; font: 18px/1.5 Georgia, serif; }
+    button, input, textarea, label, p, form, strong { color: #b00020; letter-spacing: 1px; }
+    button { background: yellow; border: 4px dashed red; border-radius: 0; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <h1>A pretend business website</h1>
+  <p>This page tests the Boreallis chat. Tap “Ask a question” in the corner.</p>
+  <p>Practice mode: messages are saved for the owner, but no real emails go out yet.</p>
+  <button type="button">This website’s own button</button>
+  <script>
+    // Which business? It comes from the address: /widget-test.html?business=…
+    // Without one, it uses the example business, which only answers on your own computer with no keys.
+    const widget = document.createElement('script');
+    widget.src = '/boreallis.js';
+    widget.dataset.business = new URLSearchParams(location.search).get('business') ?? '00000000-0000-4000-8000-000000000001';
+    document.body.append(widget);
+  </script>
+</body>
+</html>

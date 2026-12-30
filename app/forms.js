@@ -19,3 +19,8 @@ document.querySelectorAll('form[method="post"]').forEach(form => {
 
 // After a mistake, go straight to the first box that needs fixing
 document.querySelector('[aria-invalid]')?.focus();
+
+// Show times in the reader's own time zone
+document.querySelectorAll('time').forEach(time => {
+  time.textContent = new Date(time.dateTime).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+});

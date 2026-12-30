@@ -97,7 +97,18 @@ main a.button {      /* a link that looks like a button */
 h1, li > a, li > strong { overflow-wrap: anywhere; }
 li > strong { text-align: right; }
 .fact { flex-direction: column; gap: 2px; }
-summary { min-height: 48px; padding: 10px 0; color: var(--cyan); cursor: pointer; }
+summary {            /* looks like a button, with no triangle */
+  display: inline-block;
+  min-height: 48px;
+  padding: 10px 24px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+summary::-webkit-details-marker { display: none; }
+details[open] summary { margin-bottom: 16px; }
 .fact form, .fact details { margin-top: 8px; }
 .fact em { color: var(--soft); font-style: normal; font-size: 15px; }
 .fact > strong { text-align: left; }
@@ -132,3 +143,7 @@ input[type="color"] { padding: 6px; }
 .reply { margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
 .reply p { margin: 8px 0 0; overflow-wrap: anywhere; }
 #answer { color: var(--ink); white-space: pre-line; }
+
+/* Messages */
+.words { color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+.part { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }

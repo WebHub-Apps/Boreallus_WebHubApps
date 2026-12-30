@@ -15,8 +15,8 @@ export const isId = text => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(
 // ---------- Checking ----------
 
 // Text only, with no hidden characters and no spaces at the ends
-const clean = value => (typeof value === 'string' ? value.replace(/\r\n/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim() : '');
-const oneLine = value => clean(value).replace(/\s+/g, ' ');
+export const clean = value => (typeof value === 'string' ? value.replace(/\r\n/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim() : '');
+export const oneLine = value => clean(value).replace(/\s+/g, ' ');
 
 // Turns "lunahair.com/about" into "https://lunahair.com". Gives back null if it isn't a website.
 function websiteAddress(text) {
@@ -93,7 +93,7 @@ export function checkFact(input) {
 // "token" is the signed-in person's pass. The database uses it to decide what they may see or save.
 
 // Our own answer codes: 400 wrong details, 401 signed out, 403 not yours, 409 too many, 503 try later
-function statusFor({ status, data }) {
+export function statusFor({ status, data }) {
   if (data?.code === 'P0001') return 409;
   if (data?.code === '42501') return 403;
   if (['23514', '23502'].includes(data?.code)) return 400;
@@ -113,7 +113,7 @@ export async function readBusiness(session, id) {
   const answer = await askSupabase(
     '/rest/v1/organizations?select=id,name,business_type,website'
     + ',looks(color,mode,character,chat_box,her_name,greeting,questions)'
-    + ',facts(id,topic,body,approved,created_at,updated_at),organization_members(role)'
+    + ',facts(id,topic,body,question,approved,created_at,updated_at),organization_members(role)'
     + `&id=eq.${id}&organization_members.user_id=eq.${encodeURIComponent(session.user.id)}&facts.order=created_at`,
     session,
   );

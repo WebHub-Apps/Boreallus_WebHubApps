@@ -6,11 +6,11 @@ import { redirect, safe, showPage } from './_page.mjs';
 
 // The address bar only carries a short word. The sentence is chosen here.
 const MESSAGES = {
-  sent: 'Check your email now. The link works once and lasts 45 seconds. It signs you in on the browser where you open it.',
+  sent: 'Check your email now and use the newest link. It works once, for a short time, and signs you in on the browser where you open it.',
   email: 'That doesn’t look like an email address. Please try again.',
   wait: 'Too many tries. Wait a minute, then ask for a new link.',
   send: 'We couldn’t send the email. Please try again in a few minutes.',
-  link: 'That link didn’t work. Links last 45 seconds and work once. Ask for a new one here.',
+  link: 'That link is too old or was already used. Ask for a new one here, and open the newest email.',
 };
 
 export function GET(request) {
@@ -23,12 +23,13 @@ export function GET(request) {
   const word = new URL(request.url).searchParams.get('message');
   const message = Object.hasOwn(MESSAGES, word ?? '') ? MESSAGES[word] : '';
   return showPage('Sign in', `    <p role="status">${message}</p>
-    <form method="post" action="/login">
+    <form method="post" action="/login" data-wait="Sending…">
       <label for="email">Your email</label>
       <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
       <button>Email me a link</button>
     </form>
-    <p>No password needed. We’ll send you a link to sign in.</p>`);
+    <p>No password needed. We’ll send you a link to sign in.</p>
+    <script src="/forms.js"></script>`);
 }
 
 export async function POST(request) {

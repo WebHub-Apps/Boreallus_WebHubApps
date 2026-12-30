@@ -5,6 +5,8 @@
 import { CHARACTERS, CHAT_BOXES, MODES, TOPICS, TYPES, addFact, changeFact, checkFact, readBusiness } from './_business.mjs';
 import { readForm, select, textarea } from './_form.mjs';
 import { idFrom, noAccess, redirect, safe, showPage, tryLater } from './_page.mjs';
+import { checkLook, saveLook } from './_look.mjs';
+import { lookForm } from './_look-form.mjs';
 import { getSession, isFromOurSite } from './_session.mjs';
 
 const row = (label, value) => `<li>${label} <strong>${safe(value)}</strong></li>`;
@@ -55,7 +57,7 @@ const tester = business => `    <section aria-labelledby="try">
       <script src="/tester.js"></script>
     </section>`;
 
-function show(business, { values = {}, errors = {}, message = '', status = 200, cookies }) {
+function show(business, { values = {}, errors = {}, message = '', status = 200, cookies, origin = '' }) {
   const { look, facts, role } = business;
   const address = `/app/business/${business.id}`;
   const mayChange = ['owner', 'admin'].includes(role);
@@ -67,7 +69,7 @@ ${select('topic', 'About', TOPICS, { value: adding ? values.topic : '', error: a
 ${textarea('body', 'New fact', { value: adding ? values.body : '', error: adding ? errors.body : '', more: 'maxlength="500" required' })}
         <button>Add fact</button>
       </form>
-      <script src="/forms.js"></script>`;
+      <script src="/forms.js" defer></script>`;
 
   return showPage(business.name, `    <p role="status">${safe(message)}</p>
     <p><a class="button" href="${address}/messages">Messages</a></p>
@@ -82,9 +84,10 @@ ${tester(business)}
       <h2 id="look">How she looks</h2>
       <ul>${look ? [
     row('Name', look.her_name), row('Greeting', look.greeting), row('Character', CHARACTERS[look.character]),
-    row('Chat box', CHAT_BOXES[look.chat_box]), row('Color', `${look.color}, ${MODES[look.mode].toLowerCase()}`),
-    ...look.questions.map(question => row('Question', question)),
+    row('Chat box', CHAT_BOXES[look.chat_box]), row('Color', `${look.color}, ${MODES[look.mode]?.toLowerCase() ?? 'dark'}`),
+    ...(look.questions ?? []).map(question => row('Question', question)),
   ].join('') : '<li>Not chosen yet</li>'}</ul>
+      ${lookForm(business, { address, mayChange, values, errors, origin })}
     </section>
     <section aria-labelledby="about">
       <h2 id="about">About the business</h2>
@@ -102,7 +105,7 @@ export async function GET(request) {
   const id = idFrom(request);
   const { status, business } = id ? await readBusiness(session, id) : { status: 403 };
   if (status === 403) return noAccess(cookies);
-  return status === 200 ? show(business, { cookies }) : tryLater(cookies);
+  return status === 200 ? show(business, { cookies, origin: new URL(request.url).origin }) : tryLater(cookies);
 }
 
 export async function POST(request) {
@@ -121,19 +124,29 @@ export async function POST(request) {
 
   const values = await readForm(request);
   const action = values.action ?? 'add';
-  if (!['add', 'edit', 'approve', 'withdraw'].includes(action)) return show(business, { message: 'We didn’t understand that. Please try again.', status: 400, cookies });
+  const origin = new URL(request.url).origin;
+  if (action === 'look') {
+    const voice = values.voice_enabled === 'true' ? true : values.voice_enabled === 'false' ? false : values.voice_enabled;
+    const { changes, errors } = checkLook({ ...values, voice_enabled: voice });
+    if (Object.keys(errors).length) return show(business, { values, errors, message: 'Not saved yet. Choose valid look settings.', status: 400, cookies, origin });
+    const saved = await saveLook(session, id, changes);
+    if (saved.status === 200) return redirect(`/app/business/${id}`, cookies);
+    if (saved.status === 403) return noAccess(cookies);
+    return show(business, { values, message: 'We couldn’t save the look. Please try again.', status: saved.status, cookies, origin });
+  }
+  if (!['add', 'edit', 'approve', 'withdraw'].includes(action)) return show(business, { message: 'We didn’t understand that. Please try again.', status: 400, cookies, origin });
 
   let saved;
   if (action === 'approve' || action === 'withdraw') {
     saved = await changeFact(session, id, values.fact, values.seen, { approved: action === 'approve' });
   } else {
     const { fact, errors } = checkFact(values);
-    if (Object.keys(errors).length) return show(business, { values, errors, message: 'Not saved yet. Please fix the marked boxes.', status: 400, cookies });
+    if (Object.keys(errors).length) return show(business, { values, errors, message: 'Not saved yet. Please fix the marked boxes.', status: 400, cookies, origin });
     saved = action === 'add' ? await addFact(session, id, fact) : await changeFact(session, id, values.fact, values.seen, fact);
   }
 
   if (saved.status < 300) return redirect(`/app/business/${id}`, cookies);
   if (saved.status === 403) return noAccess(cookies);
   const message = saved.status === 409 ? 'That fact changed after you opened this page. Here is the newest version. Please check it and try again.' : 'We couldn’t save it. Please try again.';
-  return show(business, { values, message, status: saved.status, cookies });
+  return show(business, { values, message, status: saved.status, cookies, origin });
 }

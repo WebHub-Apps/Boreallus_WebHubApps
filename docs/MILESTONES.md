@@ -198,6 +198,18 @@ Claude selects approved business facts, and Resend accepts real owner notificati
 - **Open issues** — No quota/rate controls for the public widget yet; configure provider cost limits and restrict access before enabling live keys. No production change, paid call, or merge by this branch.
 - **Decision** — Await Nick's review and live acceptance. See `docs/M6-VERIFICATION.md`.
 
+## M07 · Widget suite and browser-gated voice
+
+**Status** — Implemented; offline verification and database-first review; live acceptance pending
+**Baseline** — `main` at `441c6f1`, branch `milestone-7-widget-voice`
+
+- Five original vector characters and four Shadow DOM layouts, visible AI assistant label on both launcher and panel.
+- Authenticated owner/admin picker, instant non-network preview, saved settings read by GET /api/look; voice disabled by default.
+- Browser feature detection, user-gesture speech recognition and speech synthesis, review transcribed text before the existing Ask flow. Typing and readable responses always remain.
+- Migration `0005_widget_look_voice.sql` is REQUIRED before merge. Run the read-only `docs/M7-DB-VERIFY.sql` afterward; all seven check columns should be true. No changes to M6 provider adapters.
+- Offline acceptance: `npm run test:milestone-7`; device acceptance: test all looks, persistence, denial/unsupported speech, keyboard, known and unknown live flows. See `docs/M7-VERIFICATION.md`.
+- M8–10 remain out of scope. M6 live provider verification is not independently established by the M7 offline checks.
+
 ---
 
 Copy this blank entry for the next milestone.

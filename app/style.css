@@ -147,3 +147,7 @@ input[type="color"] { padding: 6px; }
 /* Messages */
 .words { color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
 .part { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+
+/* The preview is isolated by the same Shadow DOM as the website widget. */
+#look-picker fieldset { min-width: 0; padding: 0; border: 0; }
+#look-preview { max-width: 100%; margin: 16px 0; }

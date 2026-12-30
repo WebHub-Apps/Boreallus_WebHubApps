@@ -28,8 +28,8 @@ export async function needPerson(request) {
 }
 
 // Reads what was sent. Gives back null unless it is a small JSON object from our own site.
-export async function readJson(request) {
-  if (!request.headers.get('content-type')?.startsWith('application/json') || !isFromOurSite(request)) return null;
+export async function readJson(request, { publicWidget = false } = {}) {
+  if (!request.headers.get('content-type')?.startsWith('application/json') || (!publicWidget && !isFromOurSite(request))) return null;
   const text = await request.text();
   if (text.length > 10_000) return null;
   try {
@@ -38,4 +38,18 @@ export async function readJson(request) {
   } catch {
     return null;
   }
+}
+
+// Only the three public, credential-free widget endpoints use these headers.
+// Owner routes retain their same-origin and signed-in checks.
+export function publicResponse(response) {
+  response.headers.set('Access-Control-Allow-Origin', '*');
+  return response;
+}
+export function widgetPreflight() {
+  return new Response(null, { status: 204, headers: {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+  } });
 }

@@ -3,11 +3,12 @@
 // Back comes { "status", "needs_message", "answer" }. The status is answered, unknown, ai_disclosure or emergency.
 // Never log or save the question. It can hold private things.
 
+import { widgetOriginAllowed } from './_look.mjs';
 import { askAI } from './_ai.mjs';
 import { isId } from './_business.mjs';
 import { emergencyAnswer } from './_engine.mjs';
 import { EXAMPLE, EXAMPLE_ID } from './_example.mjs';
-import { readJson, sendError, sendJson } from './_json.mjs';
+import { readJson, sendError, sendJson, publicResponse, widgetPreflight } from './_json.mjs';
 import { askSupabase, missingSignInKeys } from './_session.mjs';
 
 // The name and the approved facts. The database leaves out everything else.
@@ -24,8 +25,8 @@ async function loadBusiness(id) {
   return data ? { status: 200, business: data } : { status: 404 };
 }
 
-export async function POST(request) {
-  const input = await readJson(request);
+async function handle(request) {
+  const input = await readJson(request, { publicWidget: true });
   const question = typeof input?.question === 'string' ? input.question.trim() : '';
   const fields = {};
   if (!isId(input?.business_id)) fields.business_id = 'Please send the business’s ID.';
@@ -35,6 +36,7 @@ export async function POST(request) {
   // An emergency never waits for the database
   const urgent = emergencyAnswer(question);
   if (urgent) return sendJson(200, urgent);
+  if (!await widgetOriginAllowed(request, input.business_id)) return sendError(403, []);
 
   const { status, business } = await loadBusiness(input.business_id);
   if (status !== 200) return sendError(status, []);
@@ -45,3 +47,6 @@ export async function POST(request) {
     return sendError(503, []);
   }
 }
+
+export const OPTIONS = widgetPreflight;
+export async function POST(request) { return publicResponse(await handle(request)); }

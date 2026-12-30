@@ -64,7 +64,7 @@ The owner picks a main color and a light or dark background. The app works out t
 | **Robot**, friendly and rounded | Repair, tech and electronics |
 | **Animal**, a warm mascot | Pet care, kids and family businesses |
 | **Illustrated person** | Salons, cafes and local shops |
-| **Realistic person**, made with AI | Offices, real estate and professional services |
+| **Realistic-style person**, original detailed vector illustration | Offices, real estate and professional services |
 
 - Every character has the same four states: resting, listening, thinking and speaking.
 - Every character carries a visible "AI assistant" label. The realistic person needs it most, because visitors could think they are talking to a human.
@@ -95,7 +95,7 @@ The owner also gives her a name, a greeting and up to five quick questions. The 
 | 6 | **Beta.** Five real businesses, one at a time | All five are live and their owners have tested her |
 | 7 | **She earns.** Setup fee, monthly plan, reply counter | One business pays without Nick's help |
 
-The first character and box to build are Boreallis and Glass, because both exist already. The other characters and boxes are added one at a time.
+M7 implements all five original characters and all four box styles. Voice is optional and requires both supported browser speech APIs and an owner opt-in; typing and reading remain available. The owner preview does not make AI or speech calls. See the active linear contract in docs/MILESTONES.md.
 
 ## Onboard a business
 

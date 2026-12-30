@@ -61,7 +61,12 @@ What each file does, in plain English. **Update this in every pull request that 
 
 | File | What it does |
 | --- | --- |
-| `app/boreallis.js` | The widget: the chat a business adds to its website |
+| `app/boreallis.js` | The isolated original characters, chat layouts, owner preview and optional browser voice |
+| `app/api/look.mjs` | Public GET: reads only saved visitor-facing display settings |
+| `app/api/_look.mjs` | Validates and saves look preferences with the signed-in owner token; checks registered embed origins |
+| `app/api/_look-form.mjs` | Owner look picker, instant preview and install snippet |
+| `supabase/migrations/0005_widget_look_voice.sql` | Adds default-off voice preference, RLS-scoped updates and narrowly scoped public look/origin functions |
+| `docs/M7-DB-VERIFY.sql` | Read-only check to run after migration before merging |
 | `app/widget-test.html` | A pretend website for testing the widget |
 | `app/api/message.mjs` | `/api/message`: saves a visitor's message and records confirmed email dispatch |
 | `app/api/page-messages.mjs` | The Messages page: a private reply and Teach her, kept separate |
@@ -84,6 +89,8 @@ What each file does, in plain English. **Update this in every pull request that 
 | `npm run test:milestone-4` | `tests/milestone-4.mjs` | Asks her questions and approves facts. Also runs the earlier tests |
 | `npm run test:milestone-5` | `tests/milestone-5.mjs` | Runs the whole loop, from question to taught answer. Also runs the earlier tests |
 | `npm run test:milestone-6` | `tests/milestone-6.mjs` | Runs earlier tests plus stubbed Claude, Resend, and the live-shaped route loop |
+| `npm run test:milestone-7` | `tests/milestone-7.mjs` | Earlier tests plus 20 look combinations, owner restrictions, browser voice doubles and preview |
+| See the top of each file | `tests/rls-milestone-7.sql` | Disposable Postgres RLS regression test; never run on live project |
 | See the top of each file | `tests/rls.sql` and `tests/rls-milestone-3.sql` to `-5.sql` | Checks the database rules by acting as different people |
 
 `tests/business-example.json` is a made-up business that the tests share. `scripts/files.mjs` finds files for the other scripts. `package.json` holds the list of commands. `package-lock.json` is written by npm, so don't edit it.

@@ -33,6 +33,8 @@ beforeEach(() => {
   globalThis.fetch = async (url, options = {}) => {
     const call = { url: String(url), ...options, body: options.body ? JSON.parse(options.body) : null };
     calls.push(call);
+    if (call.url.endsWith('/rpc/reserve_reply')) return json({ status: 'reserved', reservation_id: ID });
+    if (call.url.endsWith('/rpc/finish_reply')) return json(true);
     return respond(call);
   };
 });
@@ -79,8 +81,10 @@ test('the live route requests structured fact IDs and returns the original appro
   };
   const result = await (await ask('How much is a business website?')).json();
   assert.deepEqual(result, { status: 'answered', needs_message: false, answer: service });
-  assert.equal(calls.length, 2);
-  const format = calls[1].body.output_config?.format;
+  assert.deepEqual(calls.map(call => new URL(call.url).pathname), [
+    '/rest/v1/rpc/agent_knowledge', '/rest/v1/rpc/reserve_reply', '/v1/messages', '/rest/v1/rpc/finish_reply',
+  ]);
+  const format = calls[2].body.output_config?.format;
   assert.equal(format?.type, 'json_schema');
   assert.equal(format.schema.type, 'object');
   assert.equal(format.schema.additionalProperties, false);

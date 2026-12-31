@@ -27,6 +27,8 @@ async function pretendSupabase(request, response) {
   const reply = (status, data) => response.writeHead(status, { 'Content-Type': 'application/json' }).end(data === undefined ? '' : JSON.stringify(data));
   calls.push({ method: request.method, path: url.pathname, person, body });
   if (down) return reply(500, { code: 'XX000', message: `echo ${text}` });
+  if (url.pathname === '/rest/v1/rpc/reserve_reply') return reply(200, { status: 'reserved', reservation_id: FACT });
+  if (url.pathname === '/rest/v1/rpc/finish_reply') return reply(200, true);
 
   if (url.pathname === '/rest/v1/rpc/agent_knowledge') {
     if (body.business !== LUNA) return reply(200, null);
@@ -76,7 +78,7 @@ before(async () => {
 after(() => { server.close(); supabase.close(); });
 beforeEach(() => {
   [...ENV_NAMES, 'VERCEL'].forEach(name => delete process.env[name]);
-  Object.assign(process.env, { SUPABASE_URL: supabaseUrl, SUPABASE_PUBLISHABLE_KEY: 'pretend-publishable-key' });
+  Object.assign(process.env, { SUPABASE_URL: supabaseUrl, SUPABASE_PUBLISHABLE_KEY: 'pretend-publishable-key', SUPABASE_SECRET_KEY: 'pretend-server-key' });
   facts = [{ id: FACT, topic: 'hours', body: 'Tuesday to Saturday, 9 to 4', approved: true, updated_at: '2026-12-29T20:00:00.123456+00:00' }];
   [role, calls, down] = ['owner', [], false];
 });

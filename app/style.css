@@ -151,3 +151,55 @@ input[type="color"] { padding: 6px; }
 /* The preview is isolated by the same Shadow DOM as the website widget. */
 #look-picker fieldset { min-width: 0; padding: 0; border: 0; }
 #look-preview { max-width: 100%; margin: 16px 0; }
+
+/* The same read-only meter in My Boreallis and the Control Room. */
+.business-usage { flex-direction: column; gap: 0; }
+.usage-meter, .control-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.usage-meter {
+  margin: 8px 0;
+  color: var(--soft);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.usage-meter strong { color: var(--ink); overflow-wrap: anywhere; }
+.usage-meter progress {
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--line);
+}
+.usage-meter progress::-webkit-progress-bar { background: var(--line); }
+.usage-meter progress::-webkit-progress-value { background: var(--button); }
+.usage-meter progress::-moz-progress-bar { background: var(--button); }
+.usage-active, .control-heading strong { color: var(--cyan); }
+.usage-paused { color: var(--pink); }
+
+/* Control Room */
+.control-note { font-size: 15px; }
+.control-card { margin-top: 16px; scroll-margin-top: 16px; overflow-wrap: anywhere; }
+.control-card.in-beta { border-color: var(--cyan); }
+.control-card h2 { flex: 1 1 65%; }
+.control-heading strong { font-size: 15px; }
+.beta-badge { padding: 2px 12px; border-radius: 24px; background: var(--bg); }
+.control-card .usage-meter { margin-top: 20px; }
+.control-card dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.control-card dt { color: var(--soft); font-size: 15px; }
+.control-card dd { margin: 0; font-size: 20px; font-weight: 700; }
+.control-card summary, .control-card button { width: 100%; text-align: center; }
+.control-card details[open] summary { border-color: var(--cyan); }

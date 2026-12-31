@@ -40,6 +40,8 @@ async function pretendSupabase(request, response) {
     return reply(200, body.business === LUNA ? { name: 'Luna Hair Studio', facts } : null);
   }
   if (asServer) {
+    if (path === 'rpc/reserve_reply') return reply(200, { status: 'reserved', reservation_id: LUNA });
+    if (path === 'rpc/finish_reply') return reply(200, true);
     if (path === 'organizations') return reply(200, is('id', LUNA) ? [{ name: 'Luna Hair Studio', organization_members: [{ profiles: { email: db.ownerEmail } }] }] : []);
     if (path === 'messages' && request.method === 'POST') {
       const id = `33333333-3333-4333-8333-${String(db.messages.length + 1).padStart(12, '0')}`;
@@ -218,12 +220,17 @@ test('errors never record what the visitor wrote, and the secret key never leave
   assert.ok(!JSON.stringify([written, answers]).includes(SECRET_KEY));
 });
 
-test('the secret key is used only to take messages', async () => {
+test('the visitor routes use the secret key only for messages and narrow usage operations', async () => {
   await leave();
   await ask(POOL);
   await inbox();
   await inbox({ action: 'teach', message: db.messages[0].id, question: POOL, topic: 'other', body: 'No.' });
-  assert.deepEqual(db.calls.filter(call => call.asServer).map(call => `${call.method} ${call.path}`), ['GET organizations', 'POST messages', 'PATCH messages']);
+  assert.deepEqual(db.calls.filter(call => call.asServer).map(call => `${call.method} ${call.path}`), [
+    'GET organizations', 'POST messages', 'PATCH messages', 'POST rpc/reserve_reply', 'POST rpc/finish_reply',
+  ]);
+  assert.deepEqual(db.calls.filter(call => call.asServer && call.path.startsWith('rpc/')).map(call => call.body), [
+    { business: LUNA }, { reservation_id: LUNA, answered: false },
+  ]);
 });
 
 test('no keys: the example business takes a practice message here, but never on Vercel', async () => {

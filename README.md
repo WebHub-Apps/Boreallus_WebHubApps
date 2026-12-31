@@ -97,6 +97,12 @@ The owner also gives her a name, a greeting and up to five quick questions. The 
 
 M7 implements all five original characters and all four box styles. Voice is optional and requires both supported browser speech APIs and an owner opt-in; typing and reading remain available. The owner preview does not make AI or speech calls. See the active linear contract in docs/MILESTONES.md.
 
+## M8 · Five-business beta
+
+Nick can open `/app/control-room` with the confirmed sign-in matching `ADMIN_EMAIL`. Choose up to five beta businesses, adjust a monthly cap or pause AI replies for a business. The free beta starts with no seats assigned. Enrollment and reply mode are independent. Owners see their own read-only meter in My Boreallis.
+
+Every business starts with a provisional 100 replies per UTC month. The server holds a slot before calling Claude and counts only answers drawn from approved facts. At the limit, visitors can still leave messages. Emergency guidance comes first. See [M8 verification](docs/MILESTONES.md#m08--five-business-beta-and-monthly-replies) for the database gate and phone checks.
+
 ## Onboard a business
 
 1. The owner sends the website address and a contact person.

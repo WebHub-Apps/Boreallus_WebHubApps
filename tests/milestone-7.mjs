@@ -29,10 +29,12 @@ beforeEach(() => {
   role = 'owner';
 });
 function fakeDatabase() {
-  Object.assign(process.env, { SUPABASE_URL: 'https://db.example', SUPABASE_PUBLISHABLE_KEY: 'fake-public' });
+  Object.assign(process.env, { SUPABASE_URL: 'https://db.example', SUPABASE_PUBLISHABLE_KEY: 'fake-public', SUPABASE_SECRET_KEY: 'pretend-server-key' });
   globalThis.fetch = async (url, options = {}) => {
     const path = new URL(url), body = options.body && JSON.parse(options.body);
     calls.push({ path: path.pathname, method: options.method, body, token: options.headers?.Authorization, query: path.search });
+    if (path.pathname.endsWith('/rpc/reserve_reply')) return Response.json({ status: 'reserved', reservation_id: id });
+    if (path.pathname.endsWith('/rpc/finish_reply')) return Response.json(true);
     if (path.pathname === '/auth/v1/user') return Response.json({ id: 'person' });
     if (path.pathname.endsWith('/rpc/widget_look')) return Response.json(body.business === id ? { ...record, private_email: 'not-public@example.test' } : null);
     if (path.pathname.endsWith('/rpc/widget_origin_allowed')) return Response.json(body.business === id && body.site === 'https://registered.example');

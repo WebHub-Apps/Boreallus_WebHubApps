@@ -17,6 +17,7 @@
     "test:milestone-4": "node --test tests/milestone-1.mjs tests/milestone-2.mjs tests/milestone-3.mjs tests/milestone-4.mjs",
     "test:milestone-5": "node --test tests/milestone-1.mjs tests/milestone-2.mjs tests/milestone-3.mjs tests/milestone-4.mjs tests/milestone-5.mjs",
     "test:milestone-6": "node --test tests/milestone-1.mjs tests/milestone-2.mjs tests/milestone-3.mjs tests/milestone-4.mjs tests/milestone-5.mjs tests/milestone-6.mjs",
-    "test:milestone-7": "node --test tests/milestone-1.mjs tests/milestone-2.mjs tests/milestone-3.mjs tests/milestone-4.mjs tests/milestone-5.mjs tests/milestone-6.mjs tests/milestone-7.mjs"
+    "test:milestone-7": "node --test tests/milestone-1.mjs tests/milestone-2.mjs tests/milestone-3.mjs tests/milestone-4.mjs tests/milestone-5.mjs tests/milestone-6.mjs tests/milestone-7.mjs",
+    "test:milestone-8": "node --test tests/milestone-1.mjs tests/milestone-2.mjs tests/milestone-3.mjs tests/milestone-4.mjs tests/milestone-5.mjs tests/milestone-6.mjs tests/milestone-7.mjs tests/milestone-8.mjs"
   }
 }
